@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model AdminUser {
+  id           String @id @default(cuid())
+  email        String @unique @db.VarChar(190)
+  passwordHash String
+  @@map("admin_users")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  slug        String    @unique @db.VarChar(100)
+  name        String
+  description String    @db.Text
+  imageUrl    String?   @db.VarChar(2048)
+  sortOrder   Int       @default(0)
+  published   Boolean   @default(false)
+  projects    Project[]
+  @@map("categories")
+}
+
+model Project {
+  id            String         @id @default(cuid())
+  slug          String         @unique @db.VarChar(100)
+  name          String
+  description   String         @db.Text
+  categoryId    String
+  category      Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images        ProjectImage[]
+  coverUrl      String         @db.VarChar(2048)
+  coverAlt      String
+  specifications Json?
+  startingPrice Int?
+  featured      Boolean        @default(false)
+  published     Boolean        @default(false)
+  sample        Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  @@index([categoryId, published])
+  @@map("projects")
+}
+
+model ProjectImage {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  imageUrl  String  @db.VarChar(2048)
+  alt       String
+  sortOrder Int     @default(0)
+  @@index([projectId, sortOrder])
+  @@map("project_images")
+}
+
+model BeforeAfter {
+  id        String  @id @default(cuid())
+  category  String
+  title     String
+  beforeUrl String  @db.VarChar(2048)
+  afterUrl  String  @db.VarChar(2048)
+  sameSiteVerified Boolean @default(false)
+  published Boolean @default(false)
+  @@map("before_after")
+}
+
+model Banner {
+  id        String    @id @default(cuid())
+  slot      String
+  title     String
+  subtitle  String?   @db.Text
+  imageUrl  String    @db.VarChar(2048)
+  link      String?   @db.VarChar(2048)
+  endsAt    DateTime?
+  sortOrder Int       @default(0)
+  published Boolean   @default(false)
+  @@map("banners")
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  name       String
+  city       String
+  rating     Int
+  text       String   @db.Text
+  imageUrl   String?  @db.VarChar(2048)
+  reviewedAt DateTime
+  verified   Boolean  @default(false)
+  published  Boolean  @default(false)
+  @@map("reviews")
+}
+
+model Faq {
+  id        String  @id @default(cuid())
+  question  String
+  answer    String  @db.Text
+  sortOrder Int     @default(0)
+  verified  Boolean @default(false)
+  published Boolean @default(false)
+  @@map("faqs")
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  QUOTED
+  CLOSED
+}
+
+model Enquiry {
+  id        String        @id @default(cuid())
+  requestId String        @unique @db.VarChar(36)
+  name      String
+  phone     String
+  city      String
+  workType  String
+  area      String?
+  project   String?
+  message   String?       @db.Text
+  photos    Json
+  status    EnquiryStatus @default(NEW)
+  createdAt DateTime      @default(now())
+  @@index([status, createdAt])
+  @@map("enquiries")
+}
+
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique @db.VarChar(100)
+  value Json
+  @@map("settings")
+}

@@ -1,0 +1,12 @@
+# Local configuration and credentials
+**/.env*
+!**/.env.example
+*.pem
+*.key
+
+# Local QA and reference screenshots
+/*.png
+/*.jpg
+/*.jpeg
+__pycache__/
+*.pyc

@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import { Playfair_Display, Red_Hat_Display, Roboto } from "next/font/google";
+import "./globals.css";
+import { siteUrl } from "@/lib/seo";
+
+const roboto = Roboto({ subsets: ["latin"], variable: "--font-roboto" });
+const redHat = Red_Hat_Display({
+  subsets: ["latin"],
+  variable: "--font-red-hat",
+});
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair",
+});
+
+export const metadata: Metadata = {
+  title: { default: "Forma PVC Studio", template: "%s | Forma PVC Studio" },
+  description: "Custom PVC wall panels, ceilings, kitchens and furniture.",
+  metadataBase: siteUrl(),
+  openGraph: {
+    title: "Forma PVC Studio",
+    description: "Custom PVC wall panels, ceilings, kitchens and furniture.",
+    images: ["/designs/living-room.webp"],
+    type: "website",
+  },
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="en-IN"
+      className={`${roboto.variable} ${redHat.variable} ${playfair.variable} antialiased`}
+    >
+      <body>{children}</body>
+    </html>
+  );
+}
