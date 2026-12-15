@@ -27,10 +27,12 @@ import {
   BrandVideo,
   BeforeAfter,
   HomeMotion,
+  HeroMedia,
   OfferCountdown,
   type Comparison,
 } from "./home-media";
-import { DesignCard, TrendingDesigns } from "./trending-designs";
+import { DesignCard } from "./design-card";
+import { TrendingDesigns } from "./trending-designs";
 
 type Feature = {
   title: string;
@@ -111,7 +113,7 @@ function Promo({
         <p className="mt-1 max-w-52 text-xs leading-relaxed text-white/95 md:text-sm">
           {feature.caption}
         </p>
-        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-foreground">
+        <span className="forma-primary-cta forma-cta-light forma-cta-chip mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold">
           Explore designs <ArrowRight size={13} aria-hidden />
         </span>
       </div>
@@ -209,17 +211,7 @@ export function HomeSections({ data }: { data?: HomepageData }) {
           className="video-hero relative isolate order-1 flex min-h-svh w-full items-end overflow-hidden bg-navy pb-16 pt-48 text-white md:items-center md:pb-24 md:pt-44"
           aria-label="Featured PVC services"
         >
-          <video
-            className="pointer-events-none absolute inset-0 -z-20 size-full object-cover"
-            src="/designs/hero/interiors-loop.mp4"
-            poster="/designs/hero/interiors-poster.webp"
-            autoPlay
-            muted
-            playsInline
-            loop
-            preload="metadata"
-            aria-hidden
-          />
+          <HeroMedia />
           <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-black/85 via-black/45 to-black/15 md:bg-linear-to-r md:from-black/85 md:via-black/45 md:to-black/10" />
           <div className="site-container">
             <div className="max-w-[620px] px-3 md:px-5">
@@ -456,15 +448,10 @@ export function HomeSections({ data }: { data?: HomepageData }) {
       {!!featured.length && (
         <section className="site-container py-9 md:py-13" data-reveal>
           <SectionHeading title="Featured Design Picks" />
-          <div className="grid grid-cols-2 gap-2 md:hidden">
-            {featured.slice(0, 2).map((project) => (
-              <DesignCard key={project.slug} project={project} compact />
-            ))}
-          </div>
-          <div className="mx-auto hidden max-w-[1240px] md:block">
-            <HorizontalGallery label="featured designs" compact>
+          <div className="mx-auto max-w-[1240px]">
+            <HorizontalGallery label="featured designs" compact mobilePeek>
               {featured.map((project) => (
-                <DesignCard key={project.slug} project={project} compact />
+                <DesignCard key={project.slug} project={project} />
               ))}
             </HorizontalGallery>
           </div>
@@ -570,7 +557,7 @@ export function HomeSections({ data }: { data?: HomepageData }) {
               Frequently Asked <em>Questions</em>
             </h2>
             <p>Find answers about PVC interiors, materials and installation.</p>
-            <Link href="/contact" className="forma-faq-contact">
+            <Link href="/contact" className="forma-faq-contact forma-primary-cta">
               Contact Us <ArrowRight size={18} aria-hidden />
             </Link>
           </div>

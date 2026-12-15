@@ -5,17 +5,17 @@ const footerLinks = [
   {
     title: "Explore",
     links: [
-      { label: "PVC Services", href: "/#services" },
+      { label: "PVC Services", href: "/services" },
       { label: content.navigation.work, href: "/work" },
       { label: "Design Ideas", href: "/designs" },
       { label: "About Us", href: "/about" },
     ],
   },
   {
-    title: "Products",
+    title: "Services",
     links: content.navigation.services.slice(0, 4).map(({ id, name }) => ({
       label: name,
-      href: `/designs?category=${id}`,
+      href: `/services#${id}`,
     })),
   },
   {
@@ -119,7 +119,7 @@ export function SiteFooter({ whatsappUrl }: { whatsappUrl: string | null }) {
                 customised quote.
               </p>
               <div className="forma-footer-actions">
-                <Link href="/quote" className="forma-footer-quote">
+                <Link href="/quote" className="forma-footer-quote forma-primary-cta">
                   {content.navigation.quote}{" "}
                   <ArrowDownRight size={19} aria-hidden />
                 </Link>

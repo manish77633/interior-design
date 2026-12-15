@@ -17,6 +17,56 @@ export type Comparison = {
   afterUrl: string;
 };
 
+export function HeroMedia() {
+  const poster = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!loaded) return;
+    const allowMotion = matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
+    const connection = (navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }).connection;
+    let timer: number | undefined;
+    function schedule() {
+      window.clearTimeout(timer);
+      const slowConnection = connection?.effectiveType?.endsWith("2g") || connection?.effectiveType === "3g";
+      if (!allowMotion.matches || connection?.saveData || slowConnection) {
+        setShowVideo(false);
+        setPlaying(false);
+        return;
+      }
+      timer = window.setTimeout(() => {
+        if ((poster.current?.getBoundingClientRect().bottom ?? 0) > 0) setShowVideo(true);
+      }, 600);
+    }
+    schedule();
+    allowMotion.addEventListener("change", schedule);
+    return () => {
+      window.clearTimeout(timer);
+      allowMotion.removeEventListener("change", schedule);
+    };
+  }, [loaded]);
+
+  const mediaClass = "pointer-events-none absolute inset-0 -z-20 size-full object-cover";
+  return (
+    <>
+      <Image ref={poster} src="/designs/hero/interiors-poster.webp" alt="" fill sizes="100vw" preload className={mediaClass} onLoad={() => setLoaded(true)} />
+      {showVideo && (
+        <video
+          className={`${mediaClass}${playing ? "" : " opacity-0"}`}
+          src="/designs/hero/interiors-loop.mp4"
+          autoPlay muted playsInline loop preload="none" aria-hidden
+          onPlaying={() => setPlaying(true)}
+          onError={() => { setShowVideo(false); setPlaying(false); }}
+        />
+      )}
+    </>
+  );
+}
+
 export function HomeMotion() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);

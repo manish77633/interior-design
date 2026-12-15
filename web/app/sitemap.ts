@@ -1,20 +1,27 @@
 import type { MetadataRoute } from "next";
 import { getApi, type CatalogResponse } from "@/lib/api";
-import { siteUrl } from "@/lib/seo";
+import { getCategories } from "@/lib/catalog";
+import { siteIndexable, siteUrl } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const url = siteUrl();
-  if (!url) return [];
+  if (!url || !siteIndexable()) return [];
   const list = [
     "/",
     "/designs",
     "/work",
+    "/services",
     "/about",
     "/contact",
     "/quote",
     "/privacy",
   ];
-  const first = await getApi<CatalogResponse>("/projects?limit=60");
+  const [categories, first] = await Promise.all([
+    getCategories(),
+    getApi<CatalogResponse>("/projects?limit=60"),
+  ]);
+  for (const { slug } of categories)
+    list.push(`/designs?category=${encodeURIComponent(slug)}`);
   if (first) {
     const rest = await Promise.all(
       Array.from(

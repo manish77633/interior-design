@@ -15,9 +15,6 @@ import {
   Ruler,
   Volume2,
   VolumeX,
-  PanelsTopLeft,
-  Shirt,
-  LayoutGrid,
 } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
@@ -35,7 +32,6 @@ const items = [
     poster: "/designs/hero/interiors-poster.webp",
     video: "/designs/hero/interiors-loop.mp4",
     href: "/designs",
-    Icon: House,
   },
   {
     id: "ceilings",
@@ -46,7 +42,6 @@ const items = [
     video: "/designs/ceilings/ceiling-2.mp4",
     portrait: true,
     href: "/designs?category=ceilings",
-    Icon: PanelsTopLeft,
   },
   {
     id: "wall-panels",
@@ -55,7 +50,6 @@ const items = [
     text: "Bring depth and texture to a feature wall with fluting and linear lighting.",
     photo: "/designs/wall-panel-3.webp",
     href: "/designs?category=wall-panels",
-    Icon: Layers3,
   },
   {
     id: "wardrobes",
@@ -67,7 +61,6 @@ const items = [
     video: "/designs/reels/fitted-wardrobe.mp4",
     portrait: true,
     href: "/designs?category=wardrobes",
-    Icon: Shirt,
   },
   {
     id: "modular-kitchens",
@@ -79,7 +72,6 @@ const items = [
     video: "/designs/reels/kitchen-lighting.mp4",
     portrait: true,
     href: "/designs?category=modular-kitchens",
-    Icon: LayoutGrid,
   },
 ];
 
@@ -368,7 +360,7 @@ export function InteriorShowcase() {
                       <div className="showcase-feature-copy">
                         <h3 className="font-display">{item.title}</h3>
                         <p>{item.text}</p>
-                        <Link href={item.href}>
+                        <Link href={item.href} className="forma-primary-cta forma-cta-light">
                           Explore Designs <ArrowRight size={17} aria-hidden />
                         </Link>
                       </div>
@@ -381,7 +373,6 @@ export function InteriorShowcase() {
                       onClick={() => select(index)}
                     >
                       <span className="showcase-card-label">
-                        <item.Icon size={23} aria-hidden />
                         <span>{item.name}</span>
                         <span className="showcase-card-arrow">
                           <ArrowRight size={15} aria-hidden />
@@ -401,7 +392,7 @@ export function InteriorShowcase() {
               {label}
             </div>
           ))}
-          <Link href="/quote?intent=visit">
+          <Link href="/quote?intent=visit" className="forma-primary-cta">
             <CalendarDays size={20} aria-hidden />
             Request a Site Visit <ArrowRight size={17} aria-hidden />
           </Link>

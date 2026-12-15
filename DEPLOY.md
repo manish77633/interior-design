@@ -38,11 +38,32 @@ Create the MySQL database and account in the API site's hPanel. Use `127.0.0.1` 
 | Web variable | Value |
 |---|---|
 | `SITE_URL` | `https://{{DOMAIN}}` |
+| `SITE_INDEXABLE` | `false` on the temporary preview. Set to `true` on the public domain and redeploy. |
 | `API_BASE_URL` | `https://api.{{DOMAIN}}` |
 | `NEXT_PUBLIC_API_BASE_URL` | `https://api.{{DOMAIN}}` |
 | `BUSINESS_WHATSAPP_NUMBER` | Country code and business number in international format, or leave blank |
 
 Use SSH or an authorised release shell for the database migration from `api`, with production variables loaded. Run `npm ci`, `npm run build`, and `npm run migrate` before starting a release that needs the new schema. Keep the Prisma CLI available during the build and release steps. Use `npm run seed` once to provision the initial administrator and labelled concept content. The seed imports shared content from `web`, so run it from a full repository checkout even if the API is deployed separately. Remove the seed password variable from the release environment after provisioning. [Hostinger Prisma deployment](https://www.hostinger.com/support/how-to-deploy-prisma-apps-on-hostinger-node-js-hosting/)
+
+## Current Hostinger preview
+
+Use these values on the frontend app and redeploy the `build` script from the `web` directory.
+
+```dotenv
+SITE_URL=https://cultural-goldenrod-zebra-92.hostingersite.com
+SITE_INDEXABLE=false
+API_BASE_URL=https://curated-powderblue-moose-04.hostingersite.com
+NEXT_PUBLIC_API_BASE_URL=https://curated-powderblue-moose-04.hostingersite.com
+```
+
+On the backend app, check that the Hostinger MySQL user has access to the selected database. Copy the full database name and username from hPanel, including their account prefixes. Enter the database password directly in hPanel and percent-encode reserved characters in the URL.
+
+```dotenv
+WEB_ORIGIN=https://cultural-goldenrod-zebra-92.hostingersite.com
+DATABASE_URL=mysql://FULL_DB_USER:ENCODED_PASSWORD@127.0.0.1:3306/FULL_DB_NAME
+```
+
+Keep the existing `JWT_SECRET` and persistent `UPLOAD_DIR`. Apply the backend variables and run `npm run migrate` from `api` with the production environment loaded. Restart the backend, then verify that `/health` returns `{"status":"ok"}` and `/categories` returns HTTP 200. The health endpoint runs a database query, so a 500 here calls for checking the database connection and migration output before debugging frontend forms. Seed the design concepts from a full checkout if the database is new and the catalogue is empty.
 
 ## Release checks
 

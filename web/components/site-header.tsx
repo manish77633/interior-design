@@ -63,7 +63,7 @@ function Search({
       <div className="forma-search-field">
         <SearchIcon size={20} aria-hidden />
         <label htmlFor={fieldId} className="sr-only">
-          Search products
+          Search services
         </label>
         <input
           ref={field}
@@ -84,7 +84,7 @@ function Search({
             results.map(({ id, name }) => (
               <Link
                 key={id}
-                href={`/designs?category=${id}`}
+                href={`/services#${id}`}
                 onClick={onSelect}
                 className="forma-resource"
               >
@@ -94,7 +94,7 @@ function Search({
             ))
           ) : (
             <p role="status" className="p-3 text-sm text-muted">
-              No matching products.
+              No matching services.
             </p>
           )}
         </div>
@@ -113,10 +113,19 @@ export function WhatsAppLink({
   compact?: boolean;
 }) {
   const className = floating
-    ? "fixed bottom-4 right-3 z-30 inline-flex min-h-11 items-center rounded-full bg-[#165c40] px-4 text-sm font-bold text-white shadow-lg md:bottom-6 md:right-6"
+    ? "fixed bottom-4 right-3 z-30 grid size-12 place-items-center rounded-full bg-[#25d366] shadow-lg hover:bg-[#20bf5c] md:bottom-6 md:right-6 md:size-14"
     : compact
       ? "forma-nav-icon"
       : "inline-flex min-h-11 items-center text-sm font-bold text-[#165c40]";
+  const icon = floating ? (
+    <Image src="/whatsapp.svg" alt="" width={27} height={27} unoptimized />
+  ) : (
+    <MessageCircle
+      size={compact ? 23 : 17}
+      className={compact ? "" : "mr-1.5 shrink-0"}
+      aria-hidden
+    />
+  );
   if (href) {
     return (
       <a
@@ -125,12 +134,8 @@ export function WhatsAppLink({
         rel="noopener noreferrer"
         className={className}
       >
-        <MessageCircle
-          size={compact ? 23 : 17}
-          className={compact ? "" : "mr-1.5 shrink-0"}
-          aria-hidden
-        />
-        <span className={compact ? "sr-only" : undefined}>
+        {icon}
+        <span className={floating || compact ? "sr-only" : undefined}>
           {navigation.whatsapp}
         </span>
         <span className="sr-only"> (opens in a new tab)</span>
@@ -144,12 +149,8 @@ export function WhatsAppLink({
       aria-label="WhatsApp number pending. View contact options."
       title="WhatsApp number pending"
     >
-      <MessageCircle
-        size={compact ? 23 : 17}
-        className={compact ? "" : "mr-1.5 shrink-0"}
-        aria-hidden
-      />
-      <span className={compact ? "sr-only" : undefined}>
+      {icon}
+      <span className={floating || compact ? "sr-only" : undefined}>
         {navigation.whatsapp}
       </span>
     </Link>
@@ -173,7 +174,7 @@ export function SiteHeader({
     undefined,
   );
   const [panel, setPanel] = useState<
-    "products" | "resources" | "search" | null
+    "services" | "resources" | "search" | null
   >(null);
   const [pastHero, setPastHero] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
@@ -189,7 +190,7 @@ export function SiteHeader({
   }
 
   function openHover(
-    next: "products" | "resources",
+    next: "services" | "resources",
     button: HTMLButtonElement,
   ) {
     clearTimeout(hoverTimer.current);
@@ -301,14 +302,14 @@ export function SiteHeader({
       onPointerLeave={(event) => {
         if (
           event.pointerType === "mouse" &&
-          (panel === "products" || panel === "resources")
+          (panel === "services" || panel === "resources")
         ) {
           clearTimeout(hoverTimer.current);
           setPanel(null);
         }
       }}
       data-search-open={panel === "search"}
-      data-theme={pathname === "/" && !pastHero ? "dark" : "light"}
+      data-theme={pathname === "/" && !pastHero ? "glass" : "light"}
     >
       <a
         href="#main-content"
@@ -351,10 +352,10 @@ export function SiteHeader({
               type="button"
               onPointerEnter={(event) => {
                 if (event.pointerType === "mouse")
-                  openHover("products", event.currentTarget);
+                  openHover("services", event.currentTarget);
               }}
               onPointerLeave={(event) => {
-                if (event.pointerType === "mouse" && panel === "products")
+                if (event.pointerType === "mouse" && panel === "services")
                   queueHoverClose();
               }}
               onClick={(event) => {
@@ -362,16 +363,16 @@ export function SiteHeader({
                   event.detail > 0 &&
                   matchMedia("(hover: hover) and (pointer: fine)").matches
                 ) {
-                  openHover("products", event.currentTarget);
+                  openHover("services", event.currentTarget);
                 } else {
-                  toggle("products", event.currentTarget);
+                  toggle("services", event.currentTarget);
                 }
               }}
-              aria-expanded={panel === "products"}
-              aria-controls={panel === "products" ? panelId : undefined}
+              aria-expanded={panel === "services"}
+              aria-controls={panel === "services" ? panelId : undefined}
               className="forma-nav-link"
             >
-              Products <ChevronDown size={15} aria-hidden />
+              Services <ChevronDown size={15} aria-hidden />
             </button>
             <Link
               href="/designs"
@@ -450,16 +451,16 @@ export function SiteHeader({
           <Link
             href="/quote"
             onClick={() => setPanel(null)}
-            className="forma-desktop-quote"
+            className="forma-desktop-quote forma-primary-cta"
           >
             {navigation.quote} <ArrowRight size={17} aria-hidden />
           </Link>
         </div>
       </div>
-      {(panel === "products" || panel === "resources") && (
+      {(panel === "services" || panel === "resources") && (
         <div
           id={panelId}
-          className={`forma-nav-panel ${panel === "products" ? "forma-nav-mega" : "forma-nav-resources"}`}
+          className={`forma-nav-panel ${panel === "services" ? "forma-nav-mega" : "forma-nav-resources"}`}
           onPointerEnter={() => clearTimeout(hoverTimer.current)}
           onPointerLeave={(event) => {
             if (event.pointerType === "mouse") queueHoverClose();
@@ -505,11 +506,11 @@ export function SiteHeader({
               ))}
             </nav>
           )}
-          {panel === "products" && (
+          {panel === "services" && (
             <>
               <div className="forma-mega-intro">
                 <p className="text-xs font-bold uppercase tracking-[.18em]">
-                  Our Products
+                  Our Services
                 </p>
                 <h2 className="mt-4 font-display text-[clamp(1.65rem,2.7vw,2.6rem)] leading-tight">
                   Explore Our{" "}
@@ -519,18 +520,18 @@ export function SiteHeader({
                   Custom PVC interiors for every space.
                 </p>
                 <Link
-                  href="/designs"
+                  href="/services"
                   onClick={() => setPanel(null)}
                   className="mt-4 inline-flex min-h-11 items-center gap-3 text-sm font-bold"
                 >
                   <span className="grid size-9 place-items-center rounded-full border border-current">
                     <ArrowRight size={17} aria-hidden />
                   </span>
-                  View All Products
+                  View All Services
                 </Link>
               </div>
               <nav
-                aria-label="Product categories"
+                aria-label="Interior services"
                 className="forma-mega-products"
               >
                 {featuredServices
@@ -540,7 +541,7 @@ export function SiteHeader({
                   .map((service) => (
                     <Link
                       key={service.id}
-                      href={`/designs?category=${service.id}`}
+                      href={`/services#${service.id}`}
                       onClick={() => setPanel(null)}
                       onPointerEnter={() => setPreviewId(service.id)}
                       onFocus={() => setPreviewId(service.id)}
@@ -572,8 +573,8 @@ export function SiteHeader({
               <Link
                 href={
                   previewService
-                    ? `/designs?category=${previewService.id}`
-                    : "/work"
+                    ? `/services#${previewService.id}`
+                    : "/services"
                 }
                 onClick={() => setPanel(null)}
                 className="forma-mega-preview relative isolate flex min-h-56 items-end overflow-hidden rounded-2xl text-white"
@@ -659,13 +660,14 @@ export function SiteHeader({
             </Link>
             <details name="mobile-navigation">
               <summary>
-                Products <ChevronDown size={17} aria-hidden />
+                Services <ChevronDown size={17} aria-hidden />
               </summary>
               <ul>
+                <li><Link href="/services" onClick={closeDrawer}>View All Services</Link></li>
                 {services.map(({ id, name }) => (
                   <li key={id}>
                     <Link
-                      href={`/designs?category=${id}`}
+                      href={`/services#${id}`}
                       onClick={closeDrawer}
                     >
                       {name}

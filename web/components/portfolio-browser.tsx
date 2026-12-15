@@ -4,6 +4,8 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
+  Check,
+  ChevronDown,
   Grid2X2,
   House,
   Layers3,
@@ -12,6 +14,7 @@ import {
   Play,
   Ruler,
   Search,
+  SlidersHorizontal,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -19,6 +22,7 @@ import {
   useCallback,
   useDeferredValue,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -27,11 +31,12 @@ import gsap from "gsap";
 import { Flip } from "gsap/Flip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { CatalogProject } from "@/lib/api";
+import { DesignCard, DesignCardImage } from "./design-card";
 
 const facets = [
-  { name: "Style", match: /style|design type|ceiling layout/i },
-  { name: "Finish", match: /finish|colour|texture/i },
-  { name: "Configuration", match: /storage|configuration|door type|layout/i },
+  { name: "Style", all: "All styles", match: /style|design type|ceiling layout/i },
+  { name: "Finish", all: "All finishes", match: /finish|colour|texture/i },
+  { name: "Configuration", all: "All configurations", match: /storage|configuration|door type|layout/i },
 ];
 
 function ProjectPreview({
@@ -83,21 +88,9 @@ function ProjectPreview({
         stop(project.slug);
       }}
     >
-      <div className="portfolio-card-backdrop" aria-hidden>
-        <Image
-          src={project.image.src}
-          alt=""
-          fill
-          sizes="(max-width: 639px) 95vw, (max-width: 1199px) 42vw, 335px"
-          unoptimized={!project.image.src.startsWith("/designs/")}
-        />
-      </div>
-      <Image
-        src={project.image.src}
-        alt={project.image.alt}
-        fill
+      <DesignCardImage
+        image={project.image}
         sizes="(max-width: 639px) 95vw, (max-width: 1199px) 42vw, 335px"
-        unoptimized={!project.image.src.startsWith("/designs/")}
       />
       {playing && (
         <video
@@ -159,6 +152,8 @@ export function PortfolioBrowser({
   const [view, setView] = useState<"grid" | "list">("grid");
   const [limit, setLimit] = useState(12);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [openFacet, setOpenFacet] = useState<string | null>(null);
+  const filterPanelId = useId();
   const [preview, setPreview] = useState<string | null>(null);
   const stopPreview = useCallback((slug: string) => {
     setPreview((current) => (current === slug ? null : current));
@@ -337,29 +332,71 @@ export function PortfolioBrowser({
             <button
               className="portfolio-filter-trigger"
               type="button"
+              aria-label="Filters"
+              aria-controls={filterPanelId}
               aria-expanded={filtersOpen}
-              onClick={() => setFiltersOpen(!filtersOpen)}
+              onClick={() => {
+                setFiltersOpen(!filtersOpen);
+                setOpenFacet(null);
+              }}
             >
-              Filters
+              <SlidersHorizontal size={19} aria-hidden />
             </button>
           )}
           {!!filterOptions.length && (
-            <div className="portfolio-filters" data-open={filtersOpen}>
-              {filterOptions.map(({ name, options }) => (
-                <select
-                  key={name}
-                  aria-label={name}
-                  value={selection[name] ?? ""}
-                  onChange={(event) => filter(name, event.target.value)}
-                >
-                  <option value="">All {name.toLowerCase()}s</option>
-                  {options.map((value) => (
-                    <option key={value} value={value}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              ))}
+            <div id={filterPanelId} className="portfolio-filters" data-open={filtersOpen}>
+              {filterOptions.map(({ name, all, options }) => {
+                const selected = selection[name] ?? "";
+                const expanded = openFacet === name;
+                const optionsId = `${filterPanelId}-${name}`;
+                return (
+                  <div
+                    key={name}
+                    className="portfolio-facet"
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget)) {
+                        setOpenFacet((current) => current === name ? null : current);
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape" && expanded) {
+                        event.stopPropagation();
+                        event.currentTarget.querySelector("button")?.focus();
+                        setOpenFacet(null);
+                      }
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="portfolio-facet-trigger"
+                      aria-label={`${name}: ${selected || all}`}
+                      aria-expanded={expanded}
+                      aria-controls={optionsId}
+                      onClick={() => setOpenFacet(expanded ? null : name)}
+                    >
+                      <span>{selected || all}</span>
+                      <ChevronDown size={16} aria-hidden />
+                    </button>
+                    <div id={optionsId} className="portfolio-facet-options" role="group" aria-label={`${name} options`} hidden={!expanded}>
+                      {["", ...options].map((value) => (
+                        <button
+                          key={value}
+                          type="button"
+                          aria-pressed={selected === value}
+                          onClick={(event) => {
+                            event.currentTarget.closest(".portfolio-facet")?.querySelector("button")?.focus();
+                            setOpenFacet(null);
+                            if (selected !== value) filter(name, value);
+                          }}
+                        >
+                          <span>{value || all}</span>
+                          {selected === value && <Check size={16} aria-hidden />}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
           <label className="portfolio-search">
@@ -429,45 +466,20 @@ export function PortfolioBrowser({
         </div>
         <div ref={grid} className="portfolio-grid" data-view={view}>
           {filtered.slice(0, limit).map((project) => (
-            <article
+            <DesignCard
               key={project.slug}
-              data-flip-id={project.slug}
-              className="portfolio-card"
-            >
-              <div className="portfolio-card-surface">
+              project={project}
+              category={categories.find(({ slug }) => slug === project.categorySlug)?.name}
+              list={view === "list"}
+              media={
                 <ProjectPreview
                   project={project}
                   playing={preview === project.slug}
                   activate={setPreview}
                   stop={stopPreview}
                 />
-                <div className="portfolio-card-copy">
-                  <p className="portfolio-eyebrow">
-                    {categories.find(
-                      ({ slug }) => slug === project.categorySlug,
-                    )?.name ?? project.categorySlug}
-                    {project.sample ? " · Concept" : ""}
-                  </p>
-                  <h3 className="font-display">
-                    <Link href={`/design/${project.slug}`}>{project.name}</Link>
-                  </h3>
-                  <p>{project.description}</p>
-                  {view === "list" &&
-                    project.specifications?.["Shown finish"] && (
-                      <p>
-                        Finish shown: {project.specifications["Shown finish"]}
-                      </p>
-                    )}
-                  <Link
-                    className="portfolio-detail-link"
-                    href={`/design/${project.slug}`}
-                    aria-label={`View design: ${project.name}`}
-                  >
-                    <ArrowRight size={19} aria-hidden />
-                  </Link>
-                </div>
-              </div>
-            </article>
+              }
+            />
           ))}
         </div>
         {!filtered.length && (

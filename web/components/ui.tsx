@@ -6,8 +6,8 @@ import type { DesignPreview, InteriorImage } from "@/lib/content";
 export function buttonClass(variant: "primary" | "outline" = "primary") {
   return `inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium leading-5 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
     variant === "primary"
-      ? "border-action bg-action text-white hover:bg-navy hover:border-navy"
-      : "border-foreground/25 bg-white text-foreground hover:bg-soft"
+      ? "forma-primary-cta"
+      : "forma-primary-cta forma-cta-light"
   }`;
 }
 

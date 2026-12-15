@@ -173,6 +173,7 @@ export function CategoryCollection({ categories }: { categories: Category[] }) {
           trigger: section,
           animation: timeline,
           start: () => {
+            if (desktop) return "top top";
             const viewportCenter =
               headerBottom + (window.innerHeight - headerBottom) / 2;
             return `top ${viewportCenter - grid.offsetTop - centerY}px`;

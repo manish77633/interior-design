@@ -7,3 +7,7 @@ export function siteUrl() {
     return undefined;
   }
 }
+
+export function siteIndexable() {
+  return process.env.SITE_INDEXABLE !== "false";
+}

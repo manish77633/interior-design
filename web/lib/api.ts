@@ -42,7 +42,7 @@ export async function apiResponse(path: string) {
   if (!base) return null;
   try {
     return await fetch(`${base.replace(/\/$/, "")}${path}`, {
-      cache: "no-store",
+      next: { revalidate: 60 },
       signal: AbortSignal.timeout(3500),
     });
   } catch {

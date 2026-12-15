@@ -3,10 +3,9 @@
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
-import { content } from "@/lib/content";
 import type { Project } from "@/lib/home-content";
+import { DesignCard } from "./design-card";
 import { HorizontalGallery } from "./horizontal-gallery";
 
 const filters = [
@@ -18,69 +17,6 @@ const filters = [
   ["Bed", "beds"],
   ["Table", "tables"],
 ];
-
-export function DesignCard({
-  project,
-  compact = false,
-  portrait = false,
-}: {
-  project: Project;
-  compact?: boolean;
-  portrait?: boolean;
-}) {
-  const category = content.navigation.services.find(
-    ({ id }) => id === project.categorySlug,
-  )?.name;
-  return (
-    <article className="group flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-white shadow-[0_3px_10px_rgba(47,32,23,0.10)] transition-[border-color,box-shadow] hover:border-foreground/25 hover:shadow-[0_5px_14px_rgba(47,32,23,0.15)]">
-      <Link href={`/design/${project.slug}`} className="block flex-1">
-        <div className={`relative overflow-hidden bg-panel ${compact ? "aspect-[3/2]" : portrait ? "aspect-[2/3]" : "aspect-[4/3] md:aspect-[1.16]"}`}>
-          <Image
-            src={project.image.src}
-            alt={project.image.alt}
-            unoptimized={!project.image.src.startsWith("/designs/")}
-            fill
-            sizes="(max-width: 767px) 48vw, 380px"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-          />
-        </div>
-        <div className="px-2.5 pt-2.5 md:px-3.5 md:pt-3">
-          <p className="text-[11px] font-medium tracking-wide text-muted">
-            {category ?? project.categorySlug}
-            {project.sample && " · Concept"}
-          </p>
-          <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug md:text-base">
-            {project.name}
-          </h3>
-          <p className="mt-1 hidden min-h-9 text-xs leading-[18px] text-muted md:line-clamp-2">
-            {project.description}
-          </p>
-          {project.startingPrice != null && (
-            <p className="mt-1 text-xs font-bold">
-              Starting ₹
-              {new Intl.NumberFormat("en-IN").format(project.startingPrice)} /
-              sq ft
-            </p>
-          )}
-        </div>
-      </Link>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-line px-2.5 py-2.5 md:px-3.5">
-        <Link
-          href={`/design/${project.slug}`}
-          className="hidden min-h-10 items-center text-xs font-medium underline-offset-4 hover:underline sm:inline-flex"
-        >
-          View details
-        </Link>
-        <Link
-          href={`/quote?project=${project.slug}&category=${project.categorySlug}`}
-          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-action px-3 text-xs font-medium text-action transition-colors hover:bg-action hover:text-white"
-        >
-          Get Quote <ArrowRight size={13} aria-hidden />
-        </Link>
-      </div>
-    </article>
-  );
-}
 
 export function TrendingDesigns({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState("");

@@ -1,10 +1,11 @@
+import type { Metadata } from "next";
 import { HomeServices } from "@/components/site-footer";
 import { HomeSections } from "@/components/home-sections";
 import { getHome } from "@/lib/api";
 import { content } from "@/lib/content";
 import { siteUrl } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const data = await getHome();

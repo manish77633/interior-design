@@ -46,11 +46,11 @@ export async function PortfolioPage({
           />
         </div>
         <div className="portfolio-shell portfolio-hero-copy">
-          <p className="portfolio-eyebrow">Our Work &amp; Services</p>
+          <p className="portfolio-eyebrow">Design Ideas</p>
           <h1 id="portfolio-title" className="font-display">
-            Complete PVC
+            PVC Interior
             <br />
-            Interior <em>Solutions</em>
+            <em>Inspiration</em>
           </h1>
           <p>
             Explore PVC interiors, from fitted wardrobes and modular kitchens to
@@ -65,7 +65,7 @@ export async function PortfolioPage({
         title={selected?.name ?? "All Interior Designs"}
         description={
           selected?.description ??
-          "Explore the designs and completed work in our PVC interior catalogue."
+          "Browse PVC interior designs by room, finish, and configuration."
         }
         projects={allProjects}
         initialQuery={q}

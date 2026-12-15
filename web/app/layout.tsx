@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Playfair_Display, Red_Hat_Display, Roboto } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
-import { siteUrl } from "@/lib/seo";
+import { siteIndexable, siteUrl } from "@/lib/seo";
 import { SmoothScroll } from "@/components/smooth-scroll";
 
 const roboto = Roboto({ subsets: ["latin"], variable: "--font-roboto" });
@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   title: { default: "Forma PVC Studio", template: "%s | Forma PVC Studio" },
   description: "Custom PVC wall panels, ceilings, kitchens and furniture.",
   metadataBase: siteUrl(),
+  robots: siteIndexable() ? undefined : { index: false, follow: false },
   openGraph: {
     title: "Forma PVC Studio",
     description: "Custom PVC wall panels, ceilings, kitchens and furniture.",

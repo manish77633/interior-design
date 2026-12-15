@@ -10,12 +10,14 @@ export function HorizontalGallery({
   children,
   peek = false,
   compact = false,
+  mobilePeek = false,
   layout,
 }: {
   label: string;
   children: ReactNode;
   peek?: boolean;
   compact?: boolean;
+  mobilePeek?: boolean;
   layout?: "rooms" | "promos" | "reels";
 }) {
   const [viewport, api] = useEmblaCarousel({
@@ -36,7 +38,7 @@ export function HorizontalGallery({
     : peek
       ? "basis-[77%] md:basis-[68%]"
       : compact
-        ? "basis-full md:basis-1/3 lg:basis-1/4"
+        ? `${mobilePeek ? "basis-[46%]" : "basis-full"} md:basis-1/3 lg:basis-1/4`
         : "basis-full md:basis-1/3";
   const gap =
     layout === "reels"
@@ -104,7 +106,7 @@ export function HorizontalGallery({
                 : api?.scrollTo(state.count - 1, true)
             }
             aria-label={`Previous ${label}`}
-            className={`absolute left-2 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-black/15 bg-white shadow-sm disabled:hidden ${layout === "rooms" ? "top-[43%]" : "top-1/2"}`}
+            className={`absolute left-2 size-10 -translate-y-1/2 place-items-center rounded-full border border-black/15 bg-white shadow-sm disabled:hidden ${mobilePeek ? "hidden md:grid" : "grid"} ${layout === "rooms" ? "top-[43%]" : "top-1/2"}`}
           >
             <ArrowLeft size={17} aria-hidden />
           </button>
@@ -127,7 +129,7 @@ export function HorizontalGallery({
               api?.canScrollNext() ? api.scrollNext() : api?.scrollTo(0, true)
             }
             aria-label={`Next ${label}`}
-            className={`absolute right-2 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-black/15 bg-white shadow-sm disabled:hidden ${layout === "rooms" ? "top-[43%]" : "top-1/2"}`}
+            className={`absolute right-2 size-10 -translate-y-1/2 place-items-center rounded-full border border-black/15 bg-white shadow-sm disabled:hidden ${mobilePeek ? "hidden md:grid" : "grid"} ${layout === "rooms" ? "top-[43%]" : "top-1/2"}`}
           >
             <ArrowRight size={17} aria-hidden />
           </button>

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ProductMedia } from "@/components/product-media";
 import { QuoteForm } from "@/components/quote-form";
-import { DesignCard } from "@/components/trending-designs";
+import { DesignCard } from "@/components/design-card";
 import { ProductDetails } from "@/components/product-details";
 import { findProject, getCatalog } from "@/lib/catalog";
 
@@ -21,6 +21,7 @@ export async function generateMetadata({
   return {
     title: project.name,
     description: project.description,
+    alternates: { canonical: `/design/${encodeURIComponent(project.slug)}` },
     openGraph: {
       title: project.name,
       description: project.description,
@@ -230,7 +231,7 @@ export default async function DesignDetail({
               {Array.from(related.values())
                 .slice(0, 4)
                 .map((item) => (
-                  <DesignCard key={item.slug} project={item} compact />
+                  <DesignCard key={item.slug} project={item} />
                 ))}
             </div>
           </section>
