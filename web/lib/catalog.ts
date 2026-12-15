@@ -6,7 +6,14 @@ import {
   type CatalogProject,
   type CatalogResponse,
 } from "./api";
-import { initialProjects, homeContent } from "./home-content";
+import {
+  additionalTvUnitDesigns,
+  additionalWallPanelDesigns,
+  initialProjects,
+  homeContent,
+} from "./home-content";
+
+const additionalDesigns = [...additionalTvUnitDesigns, ...additionalWallPanelDesigns];
 
 export async function getCatalog(
   category = "",
@@ -19,14 +26,31 @@ export async function getCatalog(
     ...(q ? { q } : {}),
   });
   const result = await getApi<CatalogResponse>(`/projects?${params}`);
-  if (result) return { ...result, items: result.items.map(normalizeProject) };
-  const items = initialProjects.filter(
-    (project) =>
-      (!category || project.categorySlug === category) &&
-      `${project.name} ${project.description}`
-        .toLowerCase()
-        .includes(q.toLowerCase()),
+  const search = q.toLowerCase();
+  const matchesSearch = (project: CatalogProject) =>
+    `${project.name} ${project.description}`.toLowerCase().includes(search);
+  const extraDesigns = additionalDesigns.filter(
+    (project) => project.categorySlug === category && matchesSearch(project),
   );
+  if (result) {
+    const items = result.items.map(normalizeProject);
+    if (page === 1) {
+      items.unshift(
+        ...extraDesigns.filter(
+          (design) => !items.some(({ slug }) => slug === design.slug),
+        ),
+      );
+    }
+    return { ...result, items };
+  }
+  const items = [
+    ...initialProjects.filter(
+      (project) =>
+        (!category || project.categorySlug === category) &&
+        matchesSearch(project),
+    ),
+    ...extraDesigns,
+  ];
   return {
     items: items.slice((page - 1) * 12, page * 12),
     total: items.length,
@@ -52,8 +76,13 @@ export async function findProject(
   slug: string,
 ): Promise<CatalogProject | undefined> {
   const response = await apiResponse(`/projects/${encodeURIComponent(slug)}`);
-  if (response?.status === 404) return undefined;
+  const extraDesign = additionalDesigns.find(
+    (project) => project.slug === slug,
+  );
+  if (response?.status === 404) return extraDesign;
   if (response?.ok)
     return normalizeProject((await response.json()) as CatalogProject);
-  return initialProjects.find((project) => project.slug === slug);
+  return (
+    extraDesign ?? initialProjects.find((project) => project.slug === slug)
+  );
 }

@@ -1,3 +1,4 @@
+import { HomeServices } from "@/components/site-footer";
 import { HomeSections } from "@/components/home-sections";
 import { getHome } from "@/lib/api";
 import { content } from "@/lib/content";
@@ -42,6 +43,7 @@ export default async function HomePage() {
         />
       )}
       <HomeSections data={data} />
+      <HomeServices />
     </>
   );
 }

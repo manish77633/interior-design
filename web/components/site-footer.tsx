@@ -1,107 +1,149 @@
-import { MessageCircle } from "lucide-react";
+import { ArrowDownRight, ArrowRight, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { content } from "@/lib/content";
-import { buttonClass } from "./ui";
+const footerLinks = [
+  {
+    title: "Explore",
+    links: [
+      { label: "PVC Services", href: "/#services" },
+      { label: content.navigation.work, href: "/work" },
+      { label: "Design Ideas", href: "/designs" },
+      { label: "About Us", href: "/about" },
+    ],
+  },
+  {
+    title: "Products",
+    links: content.navigation.services.slice(0, 4).map(({ id, name }) => ({
+      label: name,
+      href: `/designs?category=${id}`,
+    })),
+  },
+  {
+    title: "Resources",
+    links: [
+      { label: "FAQs", href: "/#faq" },
+      { label: "Materials & Finishes", href: "/#footer-materials" },
+      { label: "Project Walkthroughs", href: "/#reels-heading" },
+      { label: "Privacy Policy", href: "/privacy" },
+    ],
+  },
+];
+
+export function HomeServices() {
+  return (
+    <section
+      id="services"
+      className="site-container scroll-mt-24 border-t border-line py-9 md:py-13"
+      aria-labelledby="services-heading"
+    >
+      <h2 id="services-heading" className="text-xl font-extrabold md:text-2xl">
+        {content.footer.title}
+      </h2>
+      <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+        {content.footer.description}
+      </p>
+      <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4 border-b border-line pb-6 md:grid-cols-3 lg:grid-cols-5">
+        {content.navigation.services.map(({ id, name, description }) => (
+          <div
+            id={id}
+            key={id}
+            className="rounded-card p-2.5 text-sm target:bg-soft"
+          >
+            <h3 className="font-bold">{name}</h3>
+            <p className="mt-1 leading-relaxed text-muted">{description}</p>
+          </div>
+        ))}
+      </div>
+      <h2 id="footer-materials" className="mt-7 scroll-mt-24 text-lg font-bold">
+        Materials used in PVC interiors
+      </h2>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {content.footer.materials.map(({ name, description }) => (
+          <div className="rounded-card bg-panel p-3.5 text-sm" key={name}>
+            <h3 className="font-bold">{name}</h3>
+            <p className="mt-1 leading-relaxed text-muted">{description}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export function SiteFooter({ whatsappUrl }: { whatsappUrl: string | null }) {
   return (
     <footer>
-      <section
-        id="services"
-        className="site-container border-t border-line py-9 md:py-13"
-        aria-labelledby="services-heading"
-      >
-        <h2
-          id="services-heading"
-          className="text-xl font-extrabold md:text-2xl"
-        >
-          {content.footer.title}
-        </h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
-          {content.footer.description}
-        </p>
-        <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4 border-b border-line pb-6 md:grid-cols-3 lg:grid-cols-5">
-          {content.navigation.services.map(({ id, name, description }) => (
-            <div
-              id={id}
-              key={id}
-              className="rounded-card p-2.5 text-sm target:bg-soft"
+      <div className="forma-footer">
+        <div className="site-container forma-footer-inner">
+          <div className="forma-footer-intro">
+            <Link
+              href="/"
+              className="forma-footer-mark"
+              aria-label={`${content.brand} home`}
             >
-              <h3 className="font-bold">{name}</h3>
-              <p className="mt-1 leading-relaxed text-muted">{description}</p>
-            </div>
-          ))}
-        </div>
-        <h2 className="mt-7 text-lg font-bold">
-          Materials used in PVC interiors
-        </h2>
-        <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {content.footer.materials.map(({ name, description }) => (
-            <div className="rounded-card bg-panel p-3.5 text-sm" key={name}>
-              <h3 className="font-bold">{name}</h3>
-              <p className="mt-1 leading-relaxed text-muted">{description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-      <div className="bg-navy pb-16 text-white md:pb-10">
-        <div className="site-container">
-          <div className="grid gap-7 py-9 sm:grid-cols-2 lg:grid-cols-[1.15fr_1fr_1.2fr]">
-            <div>
-              <Link href="/" className="text-xl font-extrabold">
-                {content.brand}
-              </Link>
-              <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/80">
-                Custom PVC work for walls, ceilings, kitchens, storage and
-                furniture.
-              </p>
-            </div>
-            <nav
-              aria-label="Footer links"
-              className="flex flex-col items-start gap-2 text-sm"
+              Forma <span>PVC</span>
+              <small>Interior Systems</small>
+            </Link>
+            <h2 className="forma-footer-title">
+              Custom PVC interiors for <em>modern homes</em>
+            </h2>
+            <p>
+              Wall panels, ceilings, kitchens and fitted furniture made for your
+              space.
+            </p>
+          </div>
+          <div className="forma-footer-main">
+            {footerLinks.map(({ title, links }) => (
+              <nav key={title} aria-label={`Footer ${title.toLowerCase()}`}>
+                <h2>{title}</h2>
+                <ul>
+                  {links.map(({ label, href }) => (
+                    <li key={href}>
+                      <Link className="forma-footer-link" href={href}>
+                        {label} <ArrowRight size={15} aria-hidden />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+            <section
+              id="contact"
+              className="forma-footer-contact"
+              aria-labelledby="contact-heading"
             >
-              <h2 className="font-extrabold">Explore</h2>
-              <Link href="/designs">PVC services</Link>
-              <Link href="/work">{content.navigation.work}</Link>
-              <Link href="/about">About</Link>
-              <Link href="/#faq">Help</Link>
-              <Link href="/privacy">Privacy policy</Link>
-            </nav>
-            <section id="contact" aria-labelledby="contact-heading">
-              <h2 id="contact-heading" className="font-extrabold">
-                Contact
+              <h2 id="contact-heading">
+                Let’s build <em>your space</em>
               </h2>
-              <p className="my-2 text-sm leading-relaxed text-white/80">
-                Tell us what you’d like to make and where the work will happen.
+              <p>
+                Share your room, dimensions and preferred finish for a
+                customised quote.
               </p>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <Link href="/quote" className={buttonClass()}>
-                  {content.navigation.quote}
+              <div className="forma-footer-actions">
+                <Link href="/quote" className="forma-footer-quote">
+                  {content.navigation.quote}{" "}
+                  <ArrowDownRight size={19} aria-hidden />
                 </Link>
-                {whatsappUrl ? (
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center rounded-full border border-white/40 px-4 text-sm font-bold"
-                  >
-                    <MessageCircle size={17} className="mr-1.5" aria-hidden />
-                    WhatsApp
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                ) : (
-                  <Link
-                    href="/contact"
-                    className="text-xs font-bold text-white/90"
-                  >
-                    Contact form
-                  </Link>
-                )}
+                <Link href="/work" className="forma-footer-work">
+                  {content.navigation.work} <ArrowRight size={16} aria-hidden />
+                </Link>
               </div>
             </section>
           </div>
-          <div className="border-t border-white/20 pt-4 text-xs text-white/80">
-            © {content.brand}
+          <div className="forma-footer-bottom">
+            <p>
+              © {new Date().getFullYear()} {content.brand}. All rights reserved.
+            </p>
+            {whatsappUrl ? (
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                <MessageCircle size={17} aria-hidden />
+                WhatsApp <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            ) : (
+              <Link href="/contact">
+                <MessageCircle size={17} aria-hidden />
+                Contact form
+              </Link>
+            )}
           </div>
         </div>
       </div>

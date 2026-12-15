@@ -1,11 +1,10 @@
 "use client";
 
-import { MoveHorizontal, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { MoveHorizontal } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
 import type { InteriorImage } from "@/lib/content";
 import { photos } from "@/lib/home-content";
 import Link from "next/link";
@@ -23,10 +22,6 @@ export function HomeMotion() {
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      const lenis = new Lenis({ anchors: false });
-      lenis.on("scroll", ScrollTrigger.update);
-      const tick = (time: number) => lenis.raf(time * 1000);
-      gsap.ticker.add(tick);
       document.querySelectorAll("[data-reveal]").forEach((node) => {
         if (node.getBoundingClientRect().top < innerHeight) return;
         gsap.from(node, {
@@ -45,10 +40,6 @@ export function HomeMotion() {
           scrollTrigger: { trigger: node, start: "top 94%", once: true },
         });
       });
-      return () => {
-        gsap.ticker.remove(tick);
-        lenis.destroy();
-      };
     });
     return () => media.revert();
   }, []);
@@ -108,9 +99,6 @@ export function BrandVideo({
   poster?: string;
 }) {
   const video = useRef<HTMLVideoElement>(null);
-  const userPaused = useRef(false);
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(true);
   const concept = src === "/designs/finish-study.mp4";
   useEffect(() => {
     const element = video.current;
@@ -119,7 +107,7 @@ export function BrandVideo({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) element.pause();
-        else if (!userPaused.current) void element.play().catch(() => {});
+        else void element.play().catch(() => {});
       },
       { threshold: 0.3 },
     );
@@ -132,7 +120,7 @@ export function BrandVideo({
         ref={video}
         src={src}
         poster={poster}
-        muted={muted}
+        muted
         playsInline
         loop
         preload="none"
@@ -142,49 +130,7 @@ export function BrandVideo({
             : "PVC interior project video"
         }
         className="block aspect-[2.05] min-h-48 w-full object-cover md:aspect-[2.463]"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
       />
-      <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/55 to-transparent px-12 pb-14 pt-12 text-center md:pb-8">
-        <span className="block font-heading text-base font-medium tracking-wide md:text-[28px]">
-          See the finishes in context
-        </span>
-        <span className="text-[11px] uppercase tracking-[.15em] text-white/90 md:text-xs">
-          {concept ? "Design concept reel" : "Project video"}
-        </span>
-      </figcaption>
-      <button
-        className="absolute bottom-3 left-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-black/80 px-3.5 text-xs font-medium text-white ring-1 ring-white/25 transition-colors hover:bg-black"
-        aria-label={playing ? "Pause concept reel" : "Play concept reel"}
-        onClick={() => {
-          const node = video.current;
-          if (!node) return;
-          userPaused.current = !node.paused;
-          if (node.paused) void node.play().catch(() => {});
-          else node.pause();
-        }}
-      >
-        {playing ? (
-          <Pause size={15} aria-hidden />
-        ) : (
-          <Play size={15} aria-hidden />
-        )}
-        {playing ? "Playing" : "Play video"}
-      </button>
-      {!concept && (
-        <button
-          className="absolute bottom-3 right-3 grid size-11 place-items-center rounded-full bg-black/75 text-white"
-          aria-pressed={!muted}
-          onClick={() => setMuted(!muted)}
-        >
-          {muted ? (
-            <VolumeX size={16} aria-hidden />
-          ) : (
-            <Volume2 size={16} aria-hidden />
-          )}
-          <span className="sr-only">{muted ? "Unmute" : "Mute"}</span>
-        </button>
-      )}
     </figure>
   );
 }

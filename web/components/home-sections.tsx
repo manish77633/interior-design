@@ -12,13 +12,16 @@ import {
 import { content, type InteriorImage } from "@/lib/content";
 import {
   homeContent,
+  homepageWallPanel,
   initialProjects,
   photos,
   type Project,
 } from "@/lib/home-content";
 import { Accordion, buttonClass, SectionHeading } from "./ui";
 import { Carousel } from "./carousel";
+import { RoomGallery } from "./room-gallery";
 import { HorizontalGallery } from "./horizontal-gallery";
+import { CategoryCollection } from "./category-collection";
 import { DesignReel } from "./design-reel";
 import { StoryPhotos } from "./story-photos";
 import {
@@ -171,14 +174,10 @@ export function HomeSections({ data }: { data?: HomepageData }) {
   const validOffers = banners.filter(
     (banner) => banner.slot === "offer" && banner.endsAt,
   );
-  const publishedHeroes = banners.filter((banner) => banner.slot === "hero");
-  const heroes = publishedHeroes.length
-    ? publishedHeroes.map((banner) => ({
-        title: banner.title,
-        description: banner.subtitle,
-        image: { src: banner.imageUrl, alt: banner.title },
-      }))
-    : homeContent.heroes;
+  const publishedHero = banners.find((banner) => banner.slot === "hero");
+  const hero = publishedHero
+    ? { title: publishedHero.title, description: publishedHero.subtitle }
+    : homeContent.heroes[0];
   const categories = data?.categories?.length
     ? data.categories.map((category) => ({
         id: category.slug,
@@ -208,51 +207,49 @@ export function HomeSections({ data }: { data?: HomepageData }) {
       <HomeMotion />
       <div className="flex flex-col">
         <section
-          className="site-container order-2 pt-1 md:order-1 md:pt-5"
+          className="video-hero relative isolate order-1 flex min-h-svh w-full items-end overflow-hidden bg-navy pb-16 pt-48 text-white md:items-center md:pb-24 md:pt-44"
           aria-label="Featured PVC services"
         >
-          <Carousel label="Featured PVC services">
-            {heroes.map((hero, index) => (
-              <div
-                key={hero.title}
-                className="relative isolate flex aspect-[2/1] min-h-[200px] w-full items-center overflow-hidden rounded-card bg-navy px-11 text-white md:aspect-[2.36] md:px-14 lg:px-16"
-              >
-                <div className="absolute inset-0 -z-20">
-                  <Photo
-                    image={hero.image}
-                    sizes="(max-width: 1424px) 100vw, 1400px"
-                    priority={index === 0}
-                  />
-                </div>
-                <div className="absolute inset-0 -z-10 bg-linear-to-r from-black/85 via-black/50 to-black/15 md:via-black/45 md:to-transparent" />
-                <div className="max-w-[85%] md:max-w-[46%] md:pr-3">
-                  <h2 className="font-display text-[clamp(1.35rem,4.05vw,3.65rem)] leading-[1.06] tracking-[-.025em]">
-                    {hero.title}
-                  </h2>
-                  {hero.description && (
-                    <p className="mt-2 max-w-xs text-xs leading-relaxed text-white/95 md:mt-4 md:text-base">
-                      {hero.description}
-                    </p>
-                  )}
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 md:mt-6">
-                    <Link
-                      href="/quote"
-                      className={`${buttonClass()} px-4 text-xs md:px-5 md:text-sm`}
-                    >
-                      Get Free Quote
-                    </Link>
-                    <Link
-                      href="/designs"
-                      className="hidden min-h-11 items-center text-sm font-medium underline underline-offset-4 lg:inline-flex"
-                    >
-                      Explore designs{" "}
-                      <ArrowRight className="ml-1" size={14} aria-hidden />
-                    </Link>
-                  </div>
-                </div>
+          <video
+            className="pointer-events-none absolute inset-0 -z-20 size-full object-cover"
+            src="/designs/hero/interiors-loop.mp4"
+            poster="/designs/hero/interiors-poster.webp"
+            autoPlay
+            muted
+            playsInline
+            loop
+            preload="metadata"
+            aria-hidden
+          />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-black/85 via-black/45 to-black/15 md:bg-linear-to-r md:from-black/85 md:via-black/45 md:to-black/10" />
+          <div className="site-container">
+            <div className="max-w-[620px] px-3 md:px-5">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[.23em] text-white/90 md:mb-5">
+                Premium PVC Interiors
+              </p>
+              <h2 className="font-display text-[clamp(2.5rem,6vw,5.25rem)] leading-[1.02] tracking-[-.035em]">
+                {hero.title}
+              </h2>
+              {hero.description && (
+                <p className="mt-4 max-w-md text-base leading-relaxed text-white/95 md:text-lg">
+                  {hero.description}
+                </p>
+              )}
+              <div className="mt-6 flex flex-wrap items-center gap-4 md:mt-8">
+                <Link href="/quote" className={buttonClass()}>
+                  Get Free Quote <ArrowRight size={17} aria-hidden />
+                </Link>
+                <Link
+                  href="/designs"
+                  className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4"
+                >
+                  Explore designs <ArrowRight size={15} aria-hidden />
+                </Link>
               </div>
-            ))}
-          </Carousel>
+            </div>
+          </div>
+        </section>
+        <div className="site-container order-2">
           <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 rounded-card bg-soft px-3 py-3 text-center text-xs font-bold md:py-4 md:text-sm">
             <Link href="/quote?intent=visit" className="text-action">
               Request a site visit
@@ -268,40 +265,11 @@ export function HomeSections({ data }: { data?: HomepageData }) {
               />
             ))}
           </div>
-        </section>
-        <section
-          className="site-container order-1 py-3 md:order-2 md:pb-11 md:pt-9 2xl:[--container-width:1410px]"
-          aria-labelledby="categories-heading"
-        >
-          <h2
-            id="categories-heading"
-            className="sr-only text-center text-[28px] font-normal leading-9 md:not-sr-only md:mb-[36px]"
-          >
-            Everything for Your Home
-          </h2>
-          <div className="grid auto-cols-[calc((100%_-_2rem)/5)] grid-flow-col grid-rows-2 gap-2 overflow-x-auto [scrollbar-width:none] md:grid-flow-row md:grid-cols-5 md:gap-x-[14px] md:gap-y-7 md:overflow-visible">
-            {categories.map((category) => (
-              <Link
-                key={category.id}
-                href={`/designs?category=${category.id}`}
-                className="group min-w-0 text-center"
-              >
-                <div className="relative aspect-square overflow-hidden rounded-[2px] bg-panel">
-                  <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]">
-                    <Photo
-                      image={category.image}
-                      sizes="(max-width: 767px) 20vw, (max-width: 1535px) 20vw, 266px"
-                    />
-                  </div>
-                </div>
-                <span className="mt-1 block font-heading text-[9px] font-medium uppercase leading-tight transition-colors group-hover:text-action group-focus-visible:text-action md:mt-[14px] md:text-[15px] md:font-normal md:leading-5">
-                  {category.name}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
+        </div>
       </div>
+      <CategoryCollection categories={categories.map((category) =>
+        category.id === "wall-panels" ? { ...category, image: homepageWallPanel } : category
+      )} />
 
       <section className="bg-soft py-7 md:py-10" data-reveal>
         <div className="site-container [--container-width:1242px]">
@@ -325,6 +293,7 @@ export function HomeSections({ data }: { data?: HomepageData }) {
         className="site-container pb-8 pt-6 md:pb-[72px] md:pt-8"
         data-reveal
         aria-labelledby="explore-work-heading"
+        data-scroll-align
       >
         <div className="grid overflow-hidden rounded-card bg-navy text-white shadow-sm md:grid-cols-[55%_45%]">
           <div className="relative aspect-[1.8] md:aspect-auto md:min-h-[clamp(320px,37.8vw,530px)]">
@@ -375,33 +344,20 @@ export function HomeSections({ data }: { data?: HomepageData }) {
           subtitle="Explore finishes and furniture for the rooms you use most."
         />
         <div className="lg:mx-5">
-          <HorizontalGallery label="PVC interiors by room" layout="rooms">
-            {[
-              ...homeContent.rooms.slice(0, 2),
-              {
-                name: "Dining Room",
-                image: photos.table,
-                category: "dining-tables",
-              },
-              ...homeContent.rooms.slice(2),
-            ].map((room) => (
+          <RoomGallery>
+            {homeContent.rooms.map((room) => (
               <Link
                 href={`/designs?category=${room.category}`}
                 key={room.name}
-                className="group block min-w-0 text-center"
+                className="room-card group block min-w-0 text-center"
               >
-                <div
-                  data-image-reveal
-                  className="relative aspect-[.88] max-h-[500px] overflow-hidden rounded-lg bg-panel"
-                >
-                  <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]">
-                    <Photo
-                      image={room.image}
-                      sizes="(max-width: 639px) 76vw, (max-width: 1023px) 50vw, 440px"
-                    />
-                  </div>
+                <div className="room-photo relative bg-panel">
+                  <Photo
+                    image={room.image}
+                    sizes="(max-width: 639px) 65vw, (max-width: 1023px) 48vw, 350px"
+                  />
                 </div>
-                <h3 className="mt-4 text-sm font-normal uppercase tracking-wide text-muted md:mt-5">
+                <h3 className="mt-4 text-sm uppercase tracking-wide text-foreground">
                   {room.name}
                 </h3>
                 <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-action underline underline-offset-4">
@@ -409,11 +365,15 @@ export function HomeSections({ data }: { data?: HomepageData }) {
                 </span>
               </Link>
             ))}
-          </HorizontalGallery>
+          </RoomGallery>
         </div>
       </section>
 
-      <section className="site-container" aria-label="Brand video">
+      <section
+        className="site-container"
+        aria-label="Brand video"
+        data-scroll-align
+      >
         <BrandVideo src={videoUrl} />
       </section>
       <TrendingDesigns projects={projects} />
@@ -465,40 +425,40 @@ export function HomeSections({ data }: { data?: HomepageData }) {
         <HorizontalGallery label="project walkthroughs" layout="reels">
           {[
             {
-              image: photos.bed,
-              clip: "/designs/reels/bed.mp4",
-              title: "Storage bed concept",
-              category: "beds",
-            },
-            {
-              image: photos.wardrobe,
-              clip: "/designs/reels/wardrobe.mp4",
-              title: "Inside a fitted wardrobe",
-              category: "wardrobes",
-            },
-            {
-              image: photos.ceiling,
-              clip: "/designs/reels/ceiling.mp4",
-              title: "Ceiling and lighting concept",
-              category: "ceilings",
-            },
-            {
-              image: photos.wall,
-              clip: "/designs/reels/wall-panel.mp4",
-              title: "Fluted PVC wall panels",
+              file: "hidden-doors",
+              title: "Hidden door walkthrough",
               category: "wall-panels",
             },
             {
-              image: photos.kitchen,
-              clip: "/designs/reels/kitchen.mp4",
-              title: "Modular kitchen concept",
+              file: "kitchen-tour",
+              title: "Kitchen and ceiling tour",
               category: "modular-kitchens",
             },
-          ].map(({ image, clip, title, category }) => (
+            {
+              file: "fitted-wardrobe",
+              title: "Fitted wardrobe walkthrough",
+              category: "wardrobes",
+            },
+            {
+              file: "olive-wardrobe",
+              title: "Olive wardrobe walkthrough",
+              category: "wardrobes",
+            },
+            {
+              file: "bedroom-tour",
+              title: "Bedroom and headboard tour",
+              category: "beds",
+            },
+            {
+              file: "kitchen-lighting",
+              title: "Modular kitchen lighting",
+              category: "modular-kitchens",
+            },
+          ].map(({ file, title, category }) => (
             <DesignReel
-              key={category}
-              src={clip}
-              poster={image.src}
+              key={file}
+              src={`/designs/reels/${file}.mp4`}
+              poster={`/designs/reels/${file}.webp`}
               title={title}
               category={category}
             />
@@ -549,6 +509,7 @@ export function HomeSections({ data }: { data?: HomepageData }) {
         caption="Explore fitted wardrobes and storage beds for your bedroom."
         primary={photos.bed}
         secondary={photos.wardrobe}
+        alternate={photos.bed}
         href="/designs?category=beds"
         reverse
       />
@@ -662,10 +623,20 @@ export function HomeSections({ data }: { data?: HomepageData }) {
           </div>
         </section>
       )}
-      <section id="faq" className="site-container py-9 md:py-13" data-reveal>
-        <SectionHeading title="FREQUENTLY ASKED QUESTIONS" />
-        <div className="mx-auto mb-4 h-0.5 w-16 bg-accent" />
-        <Accordion items={data?.faqs?.length ? data.faqs : homeContent.faqs} />
+      <section id="faq" className="forma-faq" aria-labelledby="faq-heading">
+        <div className="site-container forma-faq-layout">
+          <div className="forma-faq-intro">
+            <p className="forma-faq-label">FAQs</p>
+            <h2 id="faq-heading" className="font-display">
+              Frequently Asked <em>Questions</em>
+            </h2>
+            <p>Find answers about PVC interiors, materials and installation.</p>
+            <Link href="/contact" className="forma-faq-contact">
+              Contact Us <ArrowRight size={18} aria-hidden />
+            </Link>
+          </div>
+          <Accordion items={data?.faqs?.length ? data.faqs : homeContent.faqs} />
+        </div>
       </section>
     </>
   );

@@ -19,14 +19,22 @@ const filters = [
   ["Table", "tables"],
 ];
 
-export function DesignCard({ project, compact = false }: { project: Project; compact?: boolean }) {
+export function DesignCard({
+  project,
+  compact = false,
+  portrait = false,
+}: {
+  project: Project;
+  compact?: boolean;
+  portrait?: boolean;
+}) {
   const category = content.navigation.services.find(
     ({ id }) => id === project.categorySlug,
   )?.name;
   return (
-    <article className="group flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-white transition-colors hover:border-foreground/25">
+    <article className="group flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-white shadow-[0_3px_10px_rgba(47,32,23,0.10)] transition-[border-color,box-shadow] hover:border-foreground/25 hover:shadow-[0_5px_14px_rgba(47,32,23,0.15)]">
       <Link href={`/design/${project.slug}`} className="block flex-1">
-        <div className={`relative overflow-hidden bg-panel ${compact ? "aspect-[3/2]" : "aspect-[4/3] md:aspect-[1.16]"}`}>
+        <div className={`relative overflow-hidden bg-panel ${compact ? "aspect-[3/2]" : portrait ? "aspect-[2/3]" : "aspect-[4/3] md:aspect-[1.16]"}`}>
           <Image
             src={project.image.src}
             alt={project.image.alt}

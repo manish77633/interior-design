@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Red_Hat_Display, Roboto } from "next/font/google";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 import { siteUrl } from "@/lib/seo";
+import { SmoothScroll } from "@/components/smooth-scroll";
 
 const roboto = Roboto({ subsets: ["latin"], variable: "--font-roboto" });
 const redHat = Red_Hat_Display({
@@ -31,7 +33,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en-IN"
       className={`${roboto.variable} ${redHat.variable} ${playfair.variable} antialiased`}
     >
-      <body>{children}</body>
+      <body>
+        <SmoothScroll />
+        {children}
+      </body>
     </html>
   );
 }

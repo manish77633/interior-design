@@ -2,7 +2,8 @@
 
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Children, useEffect, useState, type ReactNode } from "react";
+import { Children, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCarouselAutoplay } from "./use-carousel-autoplay";
 
 export function HorizontalGallery({
   label,
@@ -19,6 +20,7 @@ export function HorizontalGallery({
 }) {
   const [viewport, api] = useEmblaCarousel({
     align: "start",
+    loop: true,
     containScroll: "trimSnaps",
     breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
   });
@@ -48,6 +50,13 @@ export function HorizontalGallery({
       : layout === "rooms"
         ? "-ml-3 lg:-ml-5"
         : "-ml-3 md:-ml-4";
+  const region = useRef<HTMLDivElement>(null);
+  useCarouselAutoplay(region, !!api, () => {
+    if (!api || api.scrollSnapList().length < 2) return;
+    if (api.canScrollNext()) api.scrollNext();
+    else api.scrollTo(0, true);
+  });
+
   useEffect(() => {
     if (!api) return;
     const sync = () =>
@@ -65,7 +74,12 @@ export function HorizontalGallery({
 
   if (!items.length) return null;
   return (
-    <div role="region" aria-label={label} className="relative min-w-0">
+    <div
+      ref={region}
+      role="region"
+      aria-label={label}
+      className="relative min-w-0"
+    >
       <div ref={viewport} className="overflow-hidden rounded-card">
         <div className={`${trackGap} flex touch-pan-y`}>
           {items.map((item, index) => (
@@ -84,8 +98,11 @@ export function HorizontalGallery({
         >
           <button
             type="button"
-            onClick={() => api?.scrollPrev()}
-            disabled={state.index === 0}
+            onClick={() =>
+              api?.canScrollPrev()
+                ? api.scrollPrev()
+                : api?.scrollTo(state.count - 1, true)
+            }
             aria-label={`Previous ${label}`}
             className={`absolute left-2 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-black/15 bg-white shadow-sm disabled:hidden ${layout === "rooms" ? "top-[43%]" : "top-1/2"}`}
           >
@@ -106,8 +123,9 @@ export function HorizontalGallery({
           ))}
           <button
             type="button"
-            onClick={() => api?.scrollNext()}
-            disabled={state.index >= state.count - 1}
+            onClick={() =>
+              api?.canScrollNext() ? api.scrollNext() : api?.scrollTo(0, true)
+            }
             aria-label={`Next ${label}`}
             className={`absolute right-2 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-black/15 bg-white shadow-sm disabled:hidden ${layout === "rooms" ? "top-[43%]" : "top-1/2"}`}
           >

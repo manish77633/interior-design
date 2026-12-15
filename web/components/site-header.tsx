@@ -1,103 +1,100 @@
 "use client";
 
 import {
-  ChevronRight,
+  ArrowRight,
+  ChevronDown,
+  CircleHelp,
+  Film,
+  Mail,
   Menu,
   MessageCircle,
   Search as SearchIcon,
   X,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { content } from "@/lib/content";
-import { buttonClass } from "./ui";
+import { homeContent, photos } from "@/lib/home-content";
 
 const { brand, navigation } = content;
 type Service = { id: string; name: string; description: string };
 
-function Search({ services }: { services: Service[] }) {
-  const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
-  const field = useRef<HTMLInputElement>(null);
-  const resultsId = useId();
-  const term = query.trim().toLowerCase();
-  const results = term
-    ? services.filter(({ name, description }) =>
-        term
-          .split(/\s+/)
-          .every((word) =>
-            `${name} ${description} PVC`.toLowerCase().includes(word),
-          ),
-      )
-    : services;
+const featuredServices = [
+  "wall-panels",
+  "modular-kitchens",
+  "ceilings",
+  "beds",
+  "wardrobes",
+  "dining-tables",
+];
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setOpen(true);
-    field.current?.focus();
-  }
+function Search({
+  services,
+  onSelect,
+  onClose,
+}: {
+  services: Service[];
+  onSelect: () => void;
+  onClose: () => void;
+}) {
+  const [query, setQuery] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  const fieldId = useId();
+  useEffect(() => {
+    field.current?.focus({ preventScroll: true });
+  }, []);
+  const words = query.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  const results = words.length
+    ? services.filter(({ name, description }) =>
+        words.every((word) =>
+          `${name} ${description}`.toLowerCase().includes(word),
+        ),
+      )
+    : [];
 
   return (
     <form
       role="search"
-      onSubmit={submit}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape" || !open) return;
-        event.preventDefault();
-        field.current?.focus();
-        setOpen(false);
-      }}
-      className="relative col-span-full row-start-2 min-w-0 lg:col-span-1 lg:col-start-2 lg:row-start-1"
+      className="forma-inline-search"
+      onSubmit={(event: FormEvent) => event.preventDefault()}
     >
-      <label htmlFor={`${resultsId}-query`} className="sr-only">
-        {navigation.search}
-      </label>
-      <div className="flex min-h-11 items-center rounded-card border border-line bg-panel focus-within:border-action">
+      <div className="forma-search-field">
+        <SearchIcon size={20} aria-hidden />
+        <label htmlFor={fieldId} className="sr-only">
+          Search products
+        </label>
         <input
           ref={field}
-          id={`${resultsId}-query`}
+          id={fieldId}
           type="search"
           value={query}
-          onFocus={() => setOpen(true)}
-          onClick={() => setOpen(true)}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setOpen(true);
-          }}
-          placeholder={navigation.search}
-          className="min-w-0 flex-1 bg-transparent px-3 text-sm outline-none focus-visible:outline-none"
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search interiors…"
+          autoComplete="off"
         />
-        <button
-          type="submit"
-          aria-label="Search"
-          className="grid min-h-11 w-11 place-items-center text-lg text-muted"
-        >
-          <SearchIcon size={17} aria-hidden />
+        <button type="button" onClick={onClose} aria-label="Close search">
+          <X size={19} aria-hidden />
         </button>
       </div>
-      {open && (
-        <div
-          id={resultsId}
-          aria-label="Search results"
-          className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-auto rounded-card border border-line bg-white p-1.5 shadow-lg"
-        >
+      {words.length > 0 && (
+        <div className="forma-search-results" aria-label="Search results">
           {results.length ? (
             results.map(({ id, name }) => (
               <Link
                 key={id}
                 href={`/designs?category=${id}`}
-                onClick={() => setOpen(false)}
-                className="block rounded-sm px-3 py-2.5 text-sm hover:bg-soft"
+                onClick={onSelect}
+                className="forma-resource"
               >
-                {name}
+                <span>{name}</span>
+                <ArrowRight size={17} aria-hidden />
               </Link>
             ))
           ) : (
-            <p role="status" className="px-3 py-2.5 text-sm text-muted">
-              No matching services.
+            <p role="status" className="p-3 text-sm text-muted">
+              No matching products.
             </p>
           )}
         </div>
@@ -109,13 +106,17 @@ function Search({ services }: { services: Service[] }) {
 export function WhatsAppLink({
   href,
   floating = false,
+  compact = false,
 }: {
   href: string | null;
   floating?: boolean;
+  compact?: boolean;
 }) {
   const className = floating
     ? "fixed bottom-4 right-3 z-30 inline-flex min-h-11 items-center rounded-full bg-[#165c40] px-4 text-sm font-bold text-white shadow-lg md:bottom-6 md:right-6"
-    : "inline-flex min-h-11 items-center text-sm font-bold text-[#165c40]";
+    : compact
+      ? "forma-nav-icon"
+      : "inline-flex min-h-11 items-center text-sm font-bold text-[#165c40]";
   if (href) {
     return (
       <a
@@ -124,8 +125,14 @@ export function WhatsAppLink({
         rel="noopener noreferrer"
         className={className}
       >
-        <MessageCircle size={17} className="mr-1.5 shrink-0" aria-hidden />
-        {navigation.whatsapp}
+        <MessageCircle
+          size={compact ? 23 : 17}
+          className={compact ? "" : "mr-1.5 shrink-0"}
+          aria-hidden
+        />
+        <span className={compact ? "sr-only" : undefined}>
+          {navigation.whatsapp}
+        </span>
         <span className="sr-only"> (opens in a new tab)</span>
       </a>
     );
@@ -137,24 +144,143 @@ export function WhatsAppLink({
       aria-label="WhatsApp number pending. View contact options."
       title="WhatsApp number pending"
     >
-      <MessageCircle size={17} className="mr-1.5 shrink-0" aria-hidden />
-      {navigation.whatsapp}
+      <MessageCircle
+        size={compact ? 23 : 17}
+        className={compact ? "" : "mr-1.5 shrink-0"}
+        aria-hidden
+      />
+      <span className={compact ? "sr-only" : undefined}>
+        {navigation.whatsapp}
+      </span>
     </Link>
   );
 }
 
 export function SiteHeader({
-  whatsappUrl,
   services = navigation.services,
 }: {
-  whatsappUrl: string | null;
   services?: Service[];
 }) {
   const drawer = useRef<HTMLDialogElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerId = useId();
+  const pathname = usePathname();
+  const panelId = useId();
+  const header = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const [panel, setPanel] = useState<
+    "products" | "resources" | "search" | null
+  >(null);
+  const [pastHero, setPastHero] = useState(false);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const previewService = services.find((service) => service.id === previewId);
+  const previewPhoto =
+    homeContent.categories.find((category) => category.id === previewId)
+      ?.image ?? photos.wall;
+
+  function toggle(next: NonNullable<typeof panel>, button: HTMLButtonElement) {
+    trigger.current = button;
+    setPreviewId(null);
+    setPanel(panel === next ? null : next);
+  }
+
+  function openHover(
+    next: "products" | "resources",
+    button: HTMLButtonElement,
+  ) {
+    clearTimeout(hoverTimer.current);
+    if (panel === "search") return;
+    trigger.current = button;
+    if (panel !== next) setPreviewId(null);
+    setPanel(next);
+  }
+
+  function queueHoverClose() {
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => {
+      setPanel((current) => (current === "search" ? current : null));
+    }, 150);
+  }
+
+  function closeWithFocus() {
+    setPanel(null);
+    requestAnimationFrame(() =>
+      trigger.current?.focus({ preventScroll: true }),
+    );
+  }
+
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
+
+  useEffect(() => {
+    const hero =
+      pathname === "/" ? document.querySelector(".video-hero") : null;
+    const element = header.current;
+    if (!element) return;
+    let lastY = Math.max(0, window.scrollY);
+    delete element.dataset.scrollHidden;
+    const update = () => {
+      const y = Math.max(0, window.scrollY);
+      setPastHero(!!hero && hero.getBoundingClientRect().bottom < 96);
+      if (y < 96) {
+        delete element.dataset.scrollHidden;
+        lastY = y;
+      } else if (Math.abs(y - lastY) >= 12) {
+        if (
+          y > lastY &&
+          !element.matches(":focus-within") &&
+          !element.querySelector("dialog[open]")
+        ) {
+          element.dataset.scrollHidden = "true";
+          setPanel(null);
+        } else {
+          delete element.dataset.scrollHidden;
+        }
+        lastY = y;
+      }
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!panel) return;
+    const outside = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !header.current?.contains(event.target)
+      )
+        setPanel(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setPanel(null);
+      requestAnimationFrame(() =>
+        trigger.current?.focus({ preventScroll: true }),
+      );
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [panel]);
+
+  function closeDrawer() {
+    drawer.current?.close();
+  }
 
   function openDrawer() {
+    setPanel(null);
     drawer.current?.showModal();
     setDrawerOpen(true);
   }
@@ -169,137 +295,422 @@ export function SiteHeader({
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white lg:-top-9">
+    <header
+      ref={header}
+      className="site-header"
+      onPointerLeave={(event) => {
+        if (
+          event.pointerType === "mouse" &&
+          (panel === "products" || panel === "resources")
+        ) {
+          clearTimeout(hoverTimer.current);
+          setPanel(null);
+        }
+      }}
+      data-search-open={panel === "search"}
+      data-theme={pathname === "/" && !pastHero ? "dark" : "light"}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3"
       >
         Skip to content
       </a>
-      <div className="hidden h-9 bg-soft lg:block">
-        <div className="site-container flex h-full items-center justify-between gap-5 text-xs">
-          <nav aria-label="Project types" className="flex items-center gap-5">
-            <Link href="/designs" className="font-extrabold text-action">
-              PVC Work
-            </Link>
-            <Link href="/work">Home Interiors</Link>
-            <Link href="/contact">Bulk Orders</Link>
-          </nav>
-          <nav
-            aria-label="Help and contact"
-            className="flex items-center gap-5"
-          >
-            <Link href="/contact">Partner Enquiries</Link>
-            <Link href="/#faq">Help</Link>
-            <Link href="/contact">Contact</Link>
-          </nav>
+      <div className="forma-nav-row">
+        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+          <Link href="/" className="forma-brand" onClick={() => setPanel(null)}>
+            <span className="block whitespace-nowrap text-lg font-extrabold leading-none tracking-tight sm:text-2xl xl:text-[30px]">
+              Forma <span className="forma-nav-accent">PVC</span>
+            </span>
+            <span className="mt-1 block text-[8px] font-bold uppercase tracking-[.2em] sm:text-[9px]">
+              Interior Systems
+            </span>
+            <span className="sr-only"> Home</span>
+          </Link>
         </div>
-      </div>
-      <div className="site-container grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 py-2 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-8 lg:py-3">
-        <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-1.5 lg:gap-0">
+        <nav aria-label="Main navigation" className="forma-nav-viewport">
+          <div className="forma-nav-links">
+            <Link
+              href="/"
+              inert={panel === "search"}
+              className="forma-nav-link forma-home-link"
+              onClick={() => setPanel(null)}
+              aria-current={pathname === "/" ? "page" : undefined}
+            >
+              Home
+            </Link>
+            <Link
+              href="/work"
+              onClick={() => setPanel(null)}
+              aria-current={pathname === "/work" ? "page" : undefined}
+              className="forma-nav-link"
+            >
+              Our Work
+            </Link>
+            <button
+              type="button"
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse")
+                  openHover("products", event.currentTarget);
+              }}
+              onPointerLeave={(event) => {
+                if (event.pointerType === "mouse" && panel === "products")
+                  queueHoverClose();
+              }}
+              onClick={(event) => {
+                if (
+                  event.detail > 0 &&
+                  matchMedia("(hover: hover) and (pointer: fine)").matches
+                ) {
+                  openHover("products", event.currentTarget);
+                } else {
+                  toggle("products", event.currentTarget);
+                }
+              }}
+              aria-expanded={panel === "products"}
+              aria-controls={panel === "products" ? panelId : undefined}
+              className="forma-nav-link"
+            >
+              Products <ChevronDown size={15} aria-hidden />
+            </button>
+            <Link
+              href="/designs"
+              onClick={() => setPanel(null)}
+              aria-current={pathname === "/designs" ? "page" : undefined}
+              className="forma-nav-link"
+            >
+              Design Ideas
+            </Link>
+            <button
+              type="button"
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse")
+                  openHover("resources", event.currentTarget);
+              }}
+              onPointerLeave={(event) => {
+                if (event.pointerType === "mouse" && panel === "resources")
+                  queueHoverClose();
+              }}
+              onClick={(event) => {
+                if (
+                  event.detail > 0 &&
+                  matchMedia("(hover: hover) and (pointer: fine)").matches
+                ) {
+                  openHover("resources", event.currentTarget);
+                } else {
+                  toggle("resources", event.currentTarget);
+                }
+              }}
+              aria-expanded={panel === "resources"}
+              aria-controls={panel === "resources" ? panelId : undefined}
+              className="forma-nav-link"
+            >
+              Resources <ChevronDown size={15} aria-hidden />
+            </button>
+            <Link
+              href="/about"
+              onClick={() => setPanel(null)}
+              aria-current={pathname === "/about" ? "page" : undefined}
+              className="forma-nav-link"
+            >
+              About
+            </Link>
+          </div>
+        </nav>
+        <div className="forma-search-slot">
+          {panel === "search" && (
+            <Search
+              services={services}
+              onSelect={() => setPanel(null)}
+              onClose={closeWithFocus}
+            />
+          )}
+        </div>
+        <div className="forma-nav-actions flex shrink-0 items-center gap-1 sm:gap-3 xl:gap-4">
+          <button
+            type="button"
+            ref={searchButton}
+            aria-label="Open search"
+            aria-expanded={panel === "search"}
+            onClick={(event) => toggle("search", event.currentTarget)}
+            className="forma-nav-icon"
+          >
+            <SearchIcon size={22} aria-hidden />
+          </button>
           <button
             type="button"
             onClick={openDrawer}
             aria-controls={drawerId}
             aria-expanded={drawerOpen}
             aria-label="Open menu"
-            className="grid min-h-11 w-9 shrink-0 place-items-center text-xl lg:hidden"
+            className="forma-mobile-menu forma-nav-icon"
           >
-            <Menu size={21} aria-hidden />
+            <Menu size={22} aria-hidden />
           </button>
-          <Link href="/" className="min-w-0 leading-tight">
-            <span className="block text-lg font-extrabold tracking-tight lg:text-2xl">
-              Forma <span className="text-action">PVC</span>
-            </span>
-            <span className="block text-[9px] font-bold uppercase tracking-[0.23em]">
-              Interior Studio
-            </span>
-            <span className="sr-only"> Home</span>
-          </Link>
-        </div>
-        <Search services={services} />
-        <div className="col-start-2 row-start-1 flex shrink-0 items-center gap-2 lg:col-start-3 lg:gap-5">
-          <Link href="/work" className="hidden text-sm font-bold lg:inline">
-            {navigation.work}
-          </Link>
-          <div className="hidden sm:block">
-            <WhatsAppLink href={whatsappUrl} />
-          </div>
-          <Link href="/quote" className={buttonClass()}>
-            {navigation.quote}
+          <Link
+            href="/quote"
+            onClick={() => setPanel(null)}
+            className="forma-desktop-quote"
+          >
+            {navigation.quote} <ArrowRight size={17} aria-hidden />
           </Link>
         </div>
       </div>
-      <nav
-        aria-label="PVC services"
-        className="site-container flex items-center gap-5 overflow-x-auto scroll-px-3 whitespace-nowrap [scrollbar-width:none] lg:justify-between lg:gap-3"
-      >
-        {services.map(({ id, name }, index) => (
-          <Link
-            key={id}
-            href={`/designs?category=${id}`}
-            className={`flex min-h-11 shrink-0 items-center border-b-2 border-transparent text-xs font-bold hover:border-accent lg:text-[13px] ${index === services.length - 1 ? "text-action" : ""}`}
-          >
-            {name}
-          </Link>
-        ))}
-      </nav>
+      {(panel === "products" || panel === "resources") && (
+        <div
+          id={panelId}
+          className={`forma-nav-panel ${panel === "products" ? "forma-nav-mega" : "forma-nav-resources"}`}
+          onPointerEnter={() => clearTimeout(hoverTimer.current)}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") queueHoverClose();
+          }}
+        >
+          {panel === "resources" && (
+            <nav aria-label="Resources" className="forma-resources-grid">
+              {[
+                {
+                  href: "/#reels-heading",
+                  title: "Project Walkthroughs",
+                  detail: "See interiors in motion",
+                  Icon: Film,
+                },
+                {
+                  href: "/#faq",
+                  title: "FAQs",
+                  detail: "Materials, planning and installation",
+                  Icon: CircleHelp,
+                },
+                {
+                  href: "/contact",
+                  title: "Contact",
+                  detail: "Talk to Forma PVC Studio",
+                  Icon: Mail,
+                },
+              ].map(({ href, title, detail, Icon }) => (
+                <Link
+                  href={href}
+                  key={href}
+                  onClick={() => setPanel(null)}
+                  className="forma-resource"
+                >
+                  <span className="forma-resource-icon">
+                    <Icon size={20} aria-hidden />
+                  </span>
+                  <span className="forma-resource-copy">
+                    <strong>{title}</strong>
+                    <small>{detail}</small>
+                  </span>
+                  <ArrowRight size={16} aria-hidden />
+                </Link>
+              ))}
+            </nav>
+          )}
+          {panel === "products" && (
+            <>
+              <div className="forma-mega-intro">
+                <p className="text-xs font-bold uppercase tracking-[.18em]">
+                  Our Products
+                </p>
+                <h2 className="mt-4 font-display text-[clamp(1.65rem,2.7vw,2.6rem)] leading-tight">
+                  Explore Our{" "}
+                  <em className="block text-action">PVC Solutions</em>
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#565247]">
+                  Custom PVC interiors for every space.
+                </p>
+                <Link
+                  href="/designs"
+                  onClick={() => setPanel(null)}
+                  className="mt-4 inline-flex min-h-11 items-center gap-3 text-sm font-bold"
+                >
+                  <span className="grid size-9 place-items-center rounded-full border border-current">
+                    <ArrowRight size={17} aria-hidden />
+                  </span>
+                  View All Products
+                </Link>
+              </div>
+              <nav
+                aria-label="Product categories"
+                className="forma-mega-products"
+              >
+                {featuredServices
+                  .flatMap((id) =>
+                    services.filter((service) => service.id === id),
+                  )
+                  .map((service) => (
+                    <Link
+                      key={service.id}
+                      href={`/designs?category=${service.id}`}
+                      onClick={() => setPanel(null)}
+                      onPointerEnter={() => setPreviewId(service.id)}
+                      onFocus={() => setPreviewId(service.id)}
+                      data-preview={
+                        previewId === service.id ? "true" : undefined
+                      }
+                      className="forma-mega-product"
+                    >
+                      <Image
+                        src={
+                          homeContent.categories.find(
+                            (category) => category.id === service.id,
+                          )?.image.src ?? photos.living.src
+                        }
+                        width={68}
+                        height={60}
+                        alt=""
+                        className="size-[52px] shrink-0 rounded-xl object-cover xl:h-[60px] xl:w-[68px]"
+                      />
+                      <span>{service.name}</span>
+                      <ArrowRight
+                        size={17}
+                        className="ml-auto shrink-0"
+                        aria-hidden
+                      />
+                    </Link>
+                  ))}
+              </nav>
+              <Link
+                href={
+                  previewService
+                    ? `/designs?category=${previewService.id}`
+                    : "/work"
+                }
+                onClick={() => setPanel(null)}
+                className="forma-mega-preview relative isolate flex min-h-56 items-end overflow-hidden rounded-2xl text-white"
+              >
+                <Image
+                  key={previewPhoto.src}
+                  src={previewPhoto.src}
+                  alt=""
+                  fill
+                  sizes="360px"
+                  className="forma-mega-preview-photo -z-20 object-cover"
+                />
+                <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/85 to-transparent" />
+                <span className="flex w-full items-end justify-between gap-3 p-5 text-lg leading-tight">
+                  {previewService?.name ??
+                    "Custom PVC Interiors for Modern Homes"}
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full border border-current">
+                    <ArrowRight size={17} aria-hidden />
+                  </span>
+                </span>
+              </Link>
+            </>
+          )}
+        </div>
+      )}
       <dialog
         id={drawerId}
         ref={drawer}
         onClose={() => setDrawerOpen(false)}
         onClick={(event) => {
-          if (event.currentTarget === event.target) drawer.current?.close();
+          if (event.currentTarget === event.target) closeDrawer();
         }}
         aria-label="Mobile menu"
-        className="site-drawer fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(21rem,88vw)] max-w-none overflow-y-auto bg-white text-foreground shadow-xl backdrop:bg-navy/55"
+        className="site-drawer forma-mobile-dialog"
       >
-        <div className="min-h-full p-4">
-          <div className="mb-3 flex items-center justify-between border-b border-line pb-2">
-            <p className="font-extrabold">{brand}</p>
-            <button
-              type="button"
-              onClick={() => drawer.current?.close()}
-              aria-label="Close menu"
-              className="grid size-11 place-items-center rounded-full bg-panel text-2xl"
+        <div className="forma-mobile-shell">
+          <div className="forma-mobile-top">
+            <Link
+              href="/"
+              onClick={closeDrawer}
+              aria-label={`${brand} home`}
+              className="forma-mobile-brand"
             >
-              <X size={21} aria-hidden />
-            </button>
-          </div>
-          <nav
-            aria-label="Mobile services"
-            className="grid divide-y divide-line"
-          >
-            {services.map(({ id, name }) => (
-              <Link
-                key={id}
-                href={`/designs?category=${id}`}
-                onClick={() => drawer.current?.close()}
-                className="flex min-h-11 items-center justify-between px-2 py-2 text-sm font-bold"
+              Forma <span>PVC</span>
+              <small>Interior Systems</small>
+            </Link>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Search interiors"
+                className="forma-nav-icon"
+                onClick={() => {
+                  closeDrawer();
+                  searchButton.current?.click();
+                }}
               >
-                {name}
-                <ChevronRight size={16} aria-hidden />
-              </Link>
-            ))}
-          </nav>
-          <div className="mt-4 grid gap-1 border-t border-line pt-2">
+                <SearchIcon size={21} aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={closeDrawer}
+                aria-label="Close menu"
+                className="forma-nav-icon"
+              >
+                <X size={22} aria-hidden />
+              </button>
+            </div>
+          </div>
+          <nav aria-label="Mobile navigation" className="forma-mobile-links">
+            <Link
+              href="/"
+              aria-current={pathname === "/" ? "page" : undefined}
+              onClick={closeDrawer}
+            >
+              Home
+            </Link>
             <Link
               href="/work"
-              className="flex min-h-11 items-center text-sm font-bold"
-              onClick={() => drawer.current?.close()}
+              aria-current={pathname === "/work" ? "page" : undefined}
+              onClick={closeDrawer}
             >
               {navigation.work}
             </Link>
+            <details name="mobile-navigation">
+              <summary>
+                Products <ChevronDown size={17} aria-hidden />
+              </summary>
+              <ul>
+                {services.map(({ id, name }) => (
+                  <li key={id}>
+                    <Link
+                      href={`/designs?category=${id}`}
+                      onClick={closeDrawer}
+                    >
+                      {name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
             <Link
-              href="/contact"
-              className="flex min-h-11 items-center text-sm font-bold"
-              onClick={() => drawer.current?.close()}
+              href="/designs"
+              aria-current={pathname === "/designs" ? "page" : undefined}
+              onClick={closeDrawer}
             >
-              Contact
+              Design Ideas
             </Link>
-            <div onClick={() => drawer.current?.close()}>
-              <WhatsAppLink href={whatsappUrl} />
-            </div>
+            <details name="mobile-navigation">
+              <summary>
+                Resources <ChevronDown size={17} aria-hidden />
+              </summary>
+              <ul>
+                <li>
+                  <Link href="/#reels-heading" onClick={closeDrawer}>
+                    Project Walkthroughs
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#faq" onClick={closeDrawer}>
+                    FAQs
+                  </Link>
+                </li>
+              </ul>
+            </details>
+            <Link
+              href="/about"
+              aria-current={pathname === "/about" ? "page" : undefined}
+              onClick={closeDrawer}
+            >
+              About
+            </Link>
+          </nav>
+          <div className="forma-mobile-contact">
+            <Link href="/contact" onClick={closeDrawer}>
+              <Mail size={19} aria-hidden /> Contact Us{" "}
+              <ArrowRight size={17} aria-hidden />
+            </Link>
           </div>
         </div>
       </dialog>

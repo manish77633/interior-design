@@ -1,5 +1,5 @@
 import type { HomepageData } from "@/components/home-sections";
-import type { Project } from "./home-content";
+import { photos, tvUnitPhotos, type Project } from "./home-content";
 
 export type CatalogProject = Project & {
   specifications?: Record<string, string> | null;
@@ -51,6 +51,19 @@ export async function apiResponse(path: string) {
 }
 
 export function normalizeProject<T extends Project>(project: T): T {
+  // Supply photos for the existing seeded concept while keeping edited catalog media.
+  const useTvUnitPhotos =
+    project.sample &&
+    project.slug === "fluted-media-wall" &&
+    !project.gallery?.length &&
+    [photos.living.src, tvUnitPhotos[0].src].includes(project.image.src);
+  if (useTvUnitPhotos) {
+    return {
+      ...project,
+      image: tvUnitPhotos[0],
+      gallery: tvUnitPhotos.slice(1),
+    };
+  }
   return {
     ...project,
     image: { ...project.image, src: mediaUrl(project.image.src) },

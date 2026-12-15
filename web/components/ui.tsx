@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import Image from "next/image";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import type { DesignPreview, InteriorImage } from "@/lib/content";
@@ -144,20 +144,15 @@ export function Accordion({
   items: readonly { question: string; answer: string }[];
 }) {
   return (
-    <div className="divide-y divide-line border-y border-line">
-      {items.map(({ question, answer }) => (
-        <details key={question} className="group">
-          <summary className="flex list-none items-center justify-between gap-4 px-3 py-4 text-sm font-bold [&::-webkit-details-marker]:hidden">
+    <div className="forma-faq-accordion">
+      {items.map(({ question, answer }, index) => (
+        <details key={question} name="interior-faqs" open={index === 0}>
+          <summary>
             {question}
-            <Plus
-              size={18}
-              className="shrink-0 text-action transition-transform group-open:rotate-45"
-              aria-hidden
-            />
+            <Plus size={20} className="forma-faq-expand" aria-hidden />
+            <Minus size={20} className="forma-faq-collapse" aria-hidden />
           </summary>
-          <p className="px-3 pb-4 text-sm leading-relaxed text-muted">
-            {answer}
-          </p>
+          <p>{answer}</p>
         </details>
       ))}
     </div>

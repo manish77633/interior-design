@@ -68,9 +68,11 @@ export default async function Designs({ searchParams }: PageProps<"/designs">) {
         <Button type="submit">Apply filters</Button>
       </form>
       {result.items.length ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-5">
+        <div
+          className={`grid grid-cols-2 gap-3 lg:gap-5 ${category === "tv-units" ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+        >
           {result.items.map((project) => (
-            <DesignCard key={project.slug} project={project} />
+            <DesignCard key={project.slug} project={project} portrait={project.categorySlug === "tv-units"} />
           ))}
         </div>
       ) : (

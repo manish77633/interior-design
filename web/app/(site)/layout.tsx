@@ -14,7 +14,7 @@ export default async function SiteLayout({
   );
   return (
     <>
-      <SiteHeader whatsappUrl={whatsappUrl} services={services} />
+      <SiteHeader services={services} />
       <main id="main-content" tabIndex={-1}>
         {children}
       </main>

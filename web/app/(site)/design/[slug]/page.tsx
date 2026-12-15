@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Ruler, SwatchBook } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,7 +6,9 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Carousel } from "@/components/carousel";
 import { QuoteForm } from "@/components/quote-form";
-import { findProject } from "@/lib/catalog";
+import { DesignCard } from "@/components/trending-designs";
+import { ProductDetails } from "@/components/product-details";
+import { findProject, getCatalog } from "@/lib/catalog";
 
 const getDesign = cache(findProject);
 
@@ -34,87 +36,223 @@ export default async function DesignDetail({
   const { slug } = await params;
   const project = await getDesign(slug);
   if (!project) notFound();
-  const gallery = [project.image, ...(project.gallery ?? [])];
+  const gallery = Array.from(
+    new Map(
+      [project.image, ...(project.gallery ?? [])].map((photo) => [
+        photo.src,
+        photo,
+      ]),
+    ).values(),
+  );
+  const categoryHref = `/designs?category=${project.categorySlug}`;
+  const category = await getCatalog(project.categorySlug);
+  const related = new Map(
+    category.items
+      .filter((item) => item.slug !== slug)
+      .map((item) => [item.slug, item]),
+  );
+  if (related.size < 4) {
+    const other = await getCatalog();
+    for (const item of other.items) {
+      if (item.slug !== slug && !related.has(item.slug))
+        related.set(item.slug, item);
+      if (related.size >= 4) break;
+    }
+  }
+  const specifications = Object.entries(project.specifications ?? {});
+
   return (
-    <div className="site-container py-7 md:py-11">
-      <Link
-        href={`/designs?category=${project.categorySlug}`}
-        className="text-sm font-bold text-action"
-      >
-        <ArrowLeft size={14} className="mr-1 inline" aria-hidden /> Back to
-        designs
-      </Link>
-      <div className="mt-5 grid items-start gap-6 md:grid-cols-[1.3fr_1fr] md:gap-10">
-        <div className="min-w-0">
-          <Carousel label="Project photos">
-            {gallery.map((image, index) => (
-              <div
-                key={`${image.src}-${index}`}
-                className="relative aspect-[4/3] overflow-hidden rounded-card bg-panel"
-              >
+    <div className="product-detail">
+      <div className="site-container product-inner">
+        <Link href={categoryHref} className="product-back">
+          <ArrowLeft size={17} aria-hidden /> Back to Designs
+        </Link>
+        <div className="product-columns">
+          <div className="min-w-0">
+            <div className="product-heading">
+              {project.sample && <p>Design concept</p>}
+              <h1 className="font-display">{project.name}</h1>
+              {project.startingPrice != null && (
+                <span>
+                  Starting ₹
+                  {new Intl.NumberFormat("en-IN").format(project.startingPrice)}{" "}
+                  / sq ft
+                </span>
+              )}
+            </div>
+            <Carousel
+              label="Project photos"
+              thumbnails={gallery.map((image) => (
                 <Image
+                  key={image.src}
                   src={image.src}
-                  alt={image.alt}
+                  alt=""
                   fill
-                  sizes="(max-width: 767px) 100vw, 650px"
+                  sizes="110px"
                   unoptimized={!image.src.startsWith("/designs/")}
                   className="object-cover"
                 />
-              </div>
-            ))}
-          </Carousel>
-        </div>
-        <div>
-          {project.sample && (
-            <p className="mb-1 text-xs font-bold uppercase text-action">
-              Design concept
-            </p>
-          )}
-          <h1 className="text-2xl font-semibold leading-tight md:text-[38px]">
-            {project.name}
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted">
-            {project.description}
-          </p>
-          {project.startingPrice != null && (
-            <p className="mt-3 font-bold">
-              Starting ₹
-              {new Intl.NumberFormat("en-IN").format(project.startingPrice)} /
-              sq ft
-            </p>
-          )}
-          <section className="mt-5 rounded-card border border-line bg-panel p-4 md:p-5">
-            <h2 className="text-lg font-semibold">Design details</h2>
-            {!!Object.keys(project.specifications ?? {}).length ? (
-              <dl className="mt-2 divide-y divide-line">
-                {Object.entries(project.specifications ?? {}).map(
-                  ([label, value]) => (
-                    <div
-                      key={label}
-                      className="grid grid-cols-2 gap-4 py-2 text-sm"
-                    >
-                      <dt className="font-bold">{label}</dt>
-                      <dd>{value}</dd>
-                    </div>
+              ))}
+            >
+              {gallery.map((image) => (
+                <div key={image.src} className="product-photo">
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    fill
+                    sizes="(max-width: 1023px) 100vw, 720px"
+                    unoptimized={!image.src.startsWith("/designs/")}
+                    className={
+                      ["tv-units", "wall-panels"].includes(project.categorySlug)
+                        ? "object-contain"
+                        : "object-cover"
+                    }
+                  />
+                </div>
+              ))}
+            </Carousel>
+
+            <ProductDetails
+              panels={[
+                {
+                  label: "Overview",
+                  content: (
+                    <>
+                      <p>{project.description}</p>
+                      <div className="product-highlights">
+                        <div>
+                          <h2>
+                            <Ruler size={21} aria-hidden /> Design planning
+                          </h2>
+                          <ul>
+                            <li>
+                              <Check size={16} aria-hidden /> Share your room
+                              measurements
+                            </li>
+                            <li>
+                              <Check size={16} aria-hidden /> Discuss your
+                              layout and finish
+                            </li>
+                            <li>
+                              <Check size={16} aria-hidden /> Get an estimate
+                              for your design
+                            </li>
+                          </ul>
+                        </div>
+                        <div>
+                          <h2>
+                            <SwatchBook size={21} aria-hidden /> Finish
+                            inspiration
+                          </h2>
+                          <div className="product-swatches">
+                            {["Walnut", "Oak", "Sand", "Grey"].map((name) => (
+                              <span key={name}>
+                                <i data-finish={name} aria-hidden />
+                                {name}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </>
                   ),
-                )}
-              </dl>
-            ) : (
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                Share your room measurements and preferred finish so we can
-                confirm the options for your space.
-              </p>
-            )}
-          </section>
-          <section className="mt-6">
-            <h2 className="mb-3 text-xl font-bold">Get a free quote</h2>
+                },
+                {
+                  label: "Specifications",
+                  content: specifications.length ? (
+                    <dl className="product-specs">
+                      {specifications.map(([label, value]) => (
+                        <div key={label}>
+                          <dt>{label}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : (
+                    <p>
+                      Share your room measurements so we can discuss sizing and
+                      installation for this design.
+                    </p>
+                  ),
+                },
+                {
+                  label: "Material & Finish",
+                  content: (
+                    <p>
+                      Tell us which colours or textures you prefer. We’ll
+                      confirm suitable finishes for your space during the
+                      consultation.
+                    </p>
+                  ),
+                },
+                {
+                  label: "Care & Maintenance",
+                  content: (
+                    <p>
+                      Care depends on the panel and finish you choose. Ask for
+                      the manufacturer’s cleaning instructions when selecting
+                      your finish.
+                    </p>
+                  ),
+                },
+              ]}
+            />
+            <div className="product-consultation">
+              <div>
+                <strong>Want a customised design?</strong>
+                <p>
+                  Share your room details for a quote tailored to your space.
+                </p>
+              </div>
+              <Link href="#design-enquiry">
+                Start your enquiry <ArrowRight size={16} aria-hidden />
+              </Link>
+            </div>
+          </div>
+
+          <section
+            id="design-enquiry"
+            className="product-quote"
+            aria-labelledby="product-quote-title"
+          >
+            <h2 id="product-quote-title" className="font-display">
+              Get a Custom <em>Quote</em>
+            </h2>
+            <p>
+              Share your requirements and we’ll get back to you with a
+              personalised estimate.
+            </p>
             <QuoteForm
               category={project.categorySlug}
               project={project.slug}
               prefix="design-quote"
+              stepped
             />
           </section>
         </div>
+
+        {related.size > 0 && (
+          <section
+            className="product-related"
+            aria-labelledby="related-designs"
+          >
+            <header>
+              <h2 id="related-designs" className="font-display">
+                Related Designs
+              </h2>
+              <Link href={categoryHref}>
+                View category <ArrowRight size={16} aria-hidden />
+              </Link>
+            </header>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
+              {Array.from(related.values())
+                .slice(0, 4)
+                .map((item) => (
+                  <DesignCard key={item.slug} project={item} compact />
+                ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

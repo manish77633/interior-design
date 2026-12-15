@@ -1,34 +1,81 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  BedDouble,
+  DoorOpen,
+  LayoutGrid,
+  Monitor,
+  PanelsTopLeft,
+} from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { browserApi } from "@/lib/api";
 import { content } from "@/lib/content";
 import { Button, Input } from "./ui";
 
+const quickServices = [
+  { id: "beds", label: "Beds", Icon: BedDouble },
+  { id: "wardrobes", label: "Wardrobes", Icon: DoorOpen },
+  { id: "modular-kitchens", label: "Kitchen", Icon: PanelsTopLeft },
+  { id: "tv-units", label: "TV Units", Icon: Monitor },
+];
+
 export function QuoteForm({
   category,
   project,
   visit = false,
   prefix = "quote",
+  stepped = false,
 }: {
   category?: string;
   project?: string;
   visit?: boolean;
   prefix?: string;
+  stepped?: boolean;
 }) {
   const requestId = useRef<string | null>(null);
   const pending = useRef(false);
+  const [step, setStep] = useState(0);
+  const [workType, setWorkType] = useState(category ?? "");
+  const [showServices, setShowServices] = useState(
+    !quickServices.some(({ id }) => id === category),
+  );
+  const stepHeading = useRef<HTMLOListElement>(null);
   const [status, setStatus] = useState<
     "idle" | "sending" | "success" | "error"
   >("idle");
   const [message, setMessage] = useState("");
 
+  function moveStep(next: number) {
+    setStep(next);
+    requestAnimationFrame(() =>
+      stepHeading.current?.focus({ preventScroll: true }),
+    );
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (stepped && step < 2) {
+      moveStep(step + 1);
+      return;
+    }
     if (pending.current || !browserApi) return;
     const payload = new FormData(event.currentTarget);
+    if (stepped) {
+      const context = [
+        ["Room type", payload.get("room")],
+        ["Preferred finish", payload.get("finish")],
+      ]
+        .filter(([, value]) => value)
+        .map(([label, value]) => `${label}: ${value}`);
+      payload.delete("room");
+      payload.delete("finish");
+      payload.set(
+        "message",
+        [...context, payload.get("message")].filter(Boolean).join("\n"),
+      );
+    }
     const photos = payload
       .getAll("photos")
       .filter((file): file is File => file instanceof File && file.size > 0);
@@ -97,96 +144,205 @@ export function QuoteForm({
   return (
     <form
       onSubmit={submit}
-      className="grid gap-4 rounded-card border border-line bg-white p-4 md:p-6"
+      className={
+        stepped
+          ? "product-quote-form"
+          : "grid gap-4 rounded-card border border-line bg-white p-4 md:p-6"
+      }
     >
       {!browserApi && (
         <p className="rounded bg-soft p-3 text-sm">
           Enquiry submission is currently unavailable.
         </p>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input
-          id={`${prefix}-name`}
-          name="name"
-          label="Name"
-          minLength={2}
-          maxLength={90}
-          autoComplete="name"
-          required
-        />
-        <Input
-          id={`${prefix}-phone`}
-          name="phone"
-          label="Phone"
-          type="tel"
-          minLength={7}
-          maxLength={20}
-          autoComplete="tel"
-          required
-        />
-        <Input
-          id={`${prefix}-city`}
-          name="city"
-          label="City or locality"
-          minLength={2}
-          maxLength={90}
-          autoComplete="address-level2"
-          required
-        />
-        <Input
-          id={`${prefix}-area`}
-          name="area"
-          label="Approximate area (optional)"
-          maxLength={80}
-          placeholder="e.g. 120 sq ft"
-        />
-      </div>
-      <label className="grid gap-1.5 text-sm font-bold">
-        Type of work
-        <select
-          name="workType"
-          required
-          defaultValue={category ?? ""}
-          className="min-h-11 rounded-card border border-foreground/25 bg-white px-3 font-medium"
+      {stepped && (
+        <ol
+          ref={stepHeading}
+          tabIndex={-1}
+          className="product-quote-steps"
+          aria-label="Quote steps"
         >
-          <option value="" disabled>
-            Select a service
-          </option>
-          {category &&
-            !content.navigation.services.some(
-              (service) => service.id === category,
-            ) && <option value={category}>{category}</option>}
-          {content.navigation.services.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
+          {["Project Details", "Requirements", "Your Details"].map(
+            (label, index) => (
+              <li
+                key={label}
+                aria-current={step === index ? "step" : undefined}
+              >
+                <span>{index + 1}</span> {label}
+              </li>
+            ),
+          )}
+        </ol>
+      )}
+      <fieldset
+        className="product-quote-fields"
+        hidden={stepped && step !== 0}
+        disabled={stepped && step < 2 && step !== 0}
+      >
+        {stepped && (
+          <div className="product-quote-service">
+            <p>Interior type</p>
+            <div
+              className="product-quote-service-options"
+              role="group"
+              aria-label="Interior type"
+            >
+              {quickServices.map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={!showServices && workType === id}
+                  onClick={() => {
+                    setWorkType(id);
+                    setShowServices(false);
+                  }}
+                >
+                  <Icon size={21} aria-hidden /> {label}
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-pressed={showServices}
+                onClick={() => setShowServices(true)}
+              >
+                <LayoutGrid size={21} aria-hidden /> Other
+              </button>
+            </div>
+          </div>
+        )}
+        <label
+          className={
+            stepped && !showServices
+              ? "hidden"
+              : "grid gap-1.5 text-sm font-bold"
+          }
+        >
+          Type of work
+          <select
+            name="workType"
+            required
+            value={workType}
+            onChange={(event) => setWorkType(event.target.value)}
+            className="min-h-11 rounded-card border border-foreground/25 bg-white px-3 font-medium"
+          >
+            <option value="" disabled>
+              Select a service
             </option>
-          ))}
-          <option value="multiple">Multiple services</option>
-        </select>
-      </label>
-      <label className="grid gap-1.5 text-sm font-bold">
-        Project details (optional)
-        <textarea
-          name="message"
-          rows={3}
-          defaultValue={visit ? "I’d like to request a site visit." : ""}
-          maxLength={2000}
-          className="rounded-card border border-foreground/25 p-3 font-medium"
-        />
-      </label>
-      <label className="grid gap-1.5 text-sm font-bold">
-        Site photos (optional)
-        <input
-          name="photos"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          multiple
-          className="min-h-11 max-w-full text-xs file:mr-2 file:rounded-full file:border-0 file:bg-soft file:px-3 file:py-2"
-        />
-        <span className="text-xs font-medium text-muted">
-          Up to 3 images, 5 MB each.
-        </span>
-      </label>
+            {category &&
+              !content.navigation.services.some(
+                (service) => service.id === category,
+              ) && <option value={category}>{category}</option>}
+            {content.navigation.services.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+            <option value="multiple">Multiple services</option>
+          </select>
+        </label>
+        {stepped && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              id={`${prefix}-room`}
+              name="room"
+              label="Room type"
+              placeholder="e.g. Bedroom"
+              maxLength={60}
+            />
+            <Input
+              id={`${prefix}-area`}
+              name="area"
+              label="Approximate area (optional)"
+              maxLength={80}
+              placeholder="e.g. 120 sq ft"
+            />
+          </div>
+        )}
+        {stepped && (
+          <Input
+            id={`${prefix}-finish`}
+            name="finish"
+            label="Preferred PVC finish or colour"
+            placeholder="e.g. Walnut"
+            maxLength={70}
+          />
+        )}
+      </fieldset>
+      <fieldset
+        className="product-quote-fields"
+        hidden={stepped && step !== 1}
+        disabled={stepped && step < 2 && step !== 1}
+      >
+        <label className="grid gap-1.5 text-sm font-bold">
+          Project details (optional)
+          <textarea
+            name="message"
+            rows={3}
+            defaultValue={visit ? "I’d like to request a site visit." : ""}
+            maxLength={stepped ? 1800 : 2000}
+            className="rounded-card border border-foreground/25 p-3 font-medium"
+          />
+        </label>
+        <label className="grid gap-1.5 text-sm font-bold">
+          Site photos (optional)
+          <input
+            name="photos"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            className="min-h-11 max-w-full text-xs file:mr-2 file:rounded-full file:border-0 file:bg-soft file:px-3 file:py-2"
+          />
+          <span className="text-xs font-medium text-muted">
+            Up to 3 images, 5 MB each.
+          </span>
+        </label>
+      </fieldset>
+      <fieldset
+        className="product-quote-fields"
+        style={!stepped ? { order: -1 } : undefined}
+        hidden={stepped && step !== 2}
+        disabled={stepped && step < 2}
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            id={`${prefix}-name`}
+            name="name"
+            label="Name"
+            minLength={2}
+            maxLength={90}
+            autoComplete="name"
+            required
+          />
+          <Input
+            id={`${prefix}-phone`}
+            name="phone"
+            label="Phone"
+            type="tel"
+            minLength={7}
+            maxLength={20}
+            autoComplete="tel"
+            required
+          />
+          <Input
+            id={`${prefix}-city`}
+            name="city"
+            label="City or locality"
+            minLength={2}
+            maxLength={90}
+            autoComplete="address-level2"
+            required
+          />
+          {!stepped && (
+            <Input
+              id={`${prefix}-area`}
+              name="area"
+              label="Approximate area (optional)"
+              maxLength={80}
+              placeholder="e.g. 120 sq ft"
+            />
+          )}
+        </div>
+      </fieldset>
       <label className="hidden" aria-hidden>
         Website
         <input name="website" type="text" tabIndex={-1} autoComplete="off" />
@@ -203,9 +359,28 @@ export function QuoteForm({
           {message}
         </p>
       )}
-      <Button type="submit" disabled={!browserApi || status === "sending"}>
-        {status === "sending" ? "Sending…" : "Send enquiry"}
-      </Button>
+      <div className={stepped ? "product-quote-actions" : undefined}>
+        {stepped && step > 0 && (
+          <button type="button" onClick={() => moveStep(step - 1)}>
+            Back
+          </button>
+        )}
+        <Button
+          type="submit"
+          disabled={
+            (!stepped || step === 2) && (!browserApi || status === "sending")
+          }
+        >
+          {stepped && step < 2
+            ? step === 0
+              ? "Next: Requirements"
+              : "Next: Your Details"
+            : status === "sending"
+              ? "Sending…"
+              : "Send enquiry"}
+          {stepped && <ArrowRight size={17} aria-hidden />}
+        </Button>
+      </div>
     </form>
   );
 }
