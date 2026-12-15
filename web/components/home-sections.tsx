@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  CalendarDays,
   DraftingCompass,
   Hammer,
   ShieldCheck,
@@ -18,7 +17,7 @@ import {
   type Project,
 } from "@/lib/home-content";
 import { Accordion, buttonClass, SectionHeading } from "./ui";
-import { Carousel } from "./carousel";
+import { InteriorShowcase } from "./interior-showcase";
 import { RoomGallery } from "./room-gallery";
 import { HorizontalGallery } from "./horizontal-gallery";
 import { CategoryCollection } from "./category-collection";
@@ -271,70 +270,10 @@ export function HomeSections({ data }: { data?: HomepageData }) {
         category.id === "wall-panels" ? { ...category, image: homepageWallPanel } : category
       )} />
 
-      <section className="bg-soft py-7 md:py-10" data-reveal>
-        <div className="site-container [--container-width:1242px]">
-          <SectionHeading title="PVC Interior Ideas" />
-          <div className="md:hidden">
-            <Carousel label="PVC interior ideas">
-              {homeContent.features.map((feature) => (
-                <Promo key={feature.title} feature={feature} />
-              ))}
-            </Carousel>
-          </div>
-          <div className="hidden grid-cols-2 gap-3 md:grid">
-            {homeContent.features.map((feature) => (
-              <Promo key={feature.title} feature={feature} />
-            ))}
-          </div>
-        </div>
-      </section>
+      <InteriorShowcase />
 
       <section
-        className="site-container pb-8 pt-6 md:pb-[72px] md:pt-8"
-        data-reveal
-        aria-labelledby="explore-work-heading"
-        data-scroll-align
-      >
-        <div className="grid overflow-hidden rounded-card bg-navy text-white shadow-sm md:grid-cols-[55%_45%]">
-          <div className="relative aspect-[1.8] md:aspect-auto md:min-h-[clamp(320px,37.8vw,530px)]">
-            <Photo
-              image={photos.living}
-              sizes="(max-width: 767px) 100vw, (max-width: 1424px) 55vw, 770px"
-            />
-          </div>
-          <div className="flex flex-col items-center justify-center bg-linear-to-br from-[#1c3041] to-navy px-6 py-8 text-center md:px-9">
-            <p className="text-xs font-medium uppercase tracking-[.2em] text-white/90">
-              Forma PVC Studio
-            </p>
-            <h2
-              id="explore-work-heading"
-              className="mt-3 text-2xl font-medium md:text-[28px]"
-            >
-              Explore Our PVC Work
-            </h2>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-white/90">
-              See how wall panels, lighting and fitted storage come together.
-              Plan a site visit to discuss finishes and measurements for your
-              home.
-            </p>
-            <Link
-              href="/quote?intent=visit"
-              className={`${buttonClass()} mt-5 md:min-h-[50px] md:px-7`}
-            >
-              <CalendarDays size={18} aria-hidden /> Request a Site Visit
-            </Link>
-            <Link
-              href="/work"
-              className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm underline underline-offset-4"
-            >
-              Browse our work <ArrowRight size={14} aria-hidden />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section
-        className="site-container pb-8 md:pb-14"
+        className="site-container mt-8 pb-8 md:mt-14 md:pb-14"
         aria-labelledby="room-heading"
         data-reveal
       >

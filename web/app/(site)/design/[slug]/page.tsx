@@ -1,10 +1,9 @@
 import { ArrowLeft, ArrowRight, Check, Ruler, SwatchBook } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { Carousel } from "@/components/carousel";
+import { ProductMedia } from "@/components/product-media";
 import { QuoteForm } from "@/components/quote-form";
 import { DesignCard } from "@/components/trending-designs";
 import { ProductDetails } from "@/components/product-details";
@@ -80,38 +79,12 @@ export default async function DesignDetail({
                 </span>
               )}
             </div>
-            <Carousel
-              label="Project photos"
-              thumbnails={gallery.map((image) => (
-                <Image
-                  key={image.src}
-                  src={image.src}
-                  alt=""
-                  fill
-                  sizes="110px"
-                  unoptimized={!image.src.startsWith("/designs/")}
-                  className="object-cover"
-                />
-              ))}
-            >
-              {gallery.map((image) => (
-                <div key={image.src} className="product-photo">
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    fill
-                    sizes="(max-width: 1023px) 100vw, 720px"
-                    unoptimized={!image.src.startsWith("/designs/")}
-                    className={
-                      ["tv-units", "wall-panels"].includes(project.categorySlug)
-                        ? "object-contain"
-                        : "object-cover"
-                    }
-                  />
-                </div>
-              ))}
-            </Carousel>
-
+            <p className="mb-4 text-sm text-muted">{project.description}</p>
+            <ProductMedia
+              photos={gallery}
+              video={project.video}
+              title={project.name}
+            />
             <ProductDetails
               panels={[
                 {
@@ -182,6 +155,15 @@ export default async function DesignDetail({
                       Tell us which colours or textures you prefer. We’ll
                       confirm suitable finishes for your space during the
                       consultation.
+                    </p>
+                  ),
+                },
+                {
+                  label: "Installation",
+                  content: (
+                    <p>
+                      We assess dimensions, the existing surface and any fixture
+                      clearances before confirming the installation plan.
                     </p>
                   ),
                 },

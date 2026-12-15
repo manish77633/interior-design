@@ -7,6 +7,7 @@ export type Project = {
   categorySlug: string;
   image: InteriorImage;
   gallery?: InteriorImage[];
+  video?: string;
   sample?: boolean;
   startingPrice?: number | null;
   featured?: boolean;

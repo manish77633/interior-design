@@ -1,3 +1,5 @@
+import { ceilingDesigns } from "./ceiling-designs";
+import { wardrobeDesigns } from "./wardrobe-designs";
 import {
   apiResponse,
   getApi,
@@ -13,7 +15,12 @@ import {
   homeContent,
 } from "./home-content";
 
-const additionalDesigns = [...additionalTvUnitDesigns, ...additionalWallPanelDesigns];
+const additionalDesigns = [
+  ...additionalTvUnitDesigns,
+  ...additionalWallPanelDesigns,
+  ...ceilingDesigns,
+  ...wardrobeDesigns,
+];
 
 export async function getCatalog(
   category = "",
@@ -85,4 +92,39 @@ export async function findProject(
   return (
     extraDesign ?? initialProjects.find((project) => project.slug === slug)
   );
+}
+
+export async function getPortfolioProjects(category: string) {
+  const params = new URLSearchParams({
+    limit: "60",
+    ...(category ? { category } : {}),
+  });
+  const first = await getApi<CatalogResponse>(`/projects?${params}`);
+  const projects = first
+    ? [
+        ...first.items,
+        ...(
+          await Promise.all(
+            Array.from(
+              { length: Math.max(0, Math.ceil(first.total / first.limit) - 1) },
+              (_, index) =>
+                getApi<CatalogResponse>(
+                  `/projects?${params}&page=${index + 2}`,
+                ),
+            ),
+          )
+        ).flatMap((result) => result?.items ?? []),
+      ].map(normalizeProject)
+    : initialProjects.filter(
+        (project) => !category || project.categorySlug === category,
+      );
+  const known = new Set(projects.map(({ slug }) => slug));
+  return [
+    ...projects,
+    ...additionalDesigns.filter(
+      (project) =>
+        (!category || project.categorySlug === category) &&
+        !known.has(project.slug),
+    ),
+  ];
 }

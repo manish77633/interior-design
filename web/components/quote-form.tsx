@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  ArrowRight,
-  BedDouble,
-  DoorOpen,
-  LayoutGrid,
-  Monitor,
-  PanelsTopLeft,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { browserApi } from "@/lib/api";
@@ -15,11 +9,24 @@ import { content } from "@/lib/content";
 import { Button, Input } from "./ui";
 
 const quickServices = [
-  { id: "beds", label: "Beds", Icon: BedDouble },
-  { id: "wardrobes", label: "Wardrobes", Icon: DoorOpen },
-  { id: "modular-kitchens", label: "Kitchen", Icon: PanelsTopLeft },
-  { id: "tv-units", label: "TV Units", Icon: Monitor },
+  { id: "wall-panels", label: "Walls" },
+  { id: "ceilings", label: "Ceilings" },
+  { id: "wardrobes", label: "Wardrobes" },
+  { id: "modular-kitchens", label: "Kitchen" },
+  { id: "tv-units", label: "TV Units" },
+  { id: "beds", label: "Beds" },
 ];
+
+const designPrompts: Record<string, [string, string]> = {
+  ceilings: ["Ceiling design type", "e.g. Layered cove or not sure"],
+  "wall-panels": ["Panel style", "e.g. Fluted or not sure"],
+  wardrobes: [
+    "Door and storage configuration",
+    "e.g. Sliding doors and drawers",
+  ],
+  beds: ["Bed size and storage", "e.g. Queen with drawers"],
+  "modular-kitchens": ["Kitchen layout", "e.g. L-shaped or not sure"],
+};
 
 export function QuoteForm({
   category,
@@ -66,11 +73,13 @@ export function QuoteForm({
       const context = [
         ["Room type", payload.get("room")],
         ["Preferred finish", payload.get("finish")],
+        ["Design preference", payload.get("designPreference")],
       ]
         .filter(([, value]) => value)
         .map(([label, value]) => `${label}: ${value}`);
       payload.delete("room");
       payload.delete("finish");
+      payload.delete("designPreference");
       payload.set(
         "message",
         [...context, payload.get("message")].filter(Boolean).join("\n"),
@@ -187,7 +196,7 @@ export function QuoteForm({
               role="group"
               aria-label="Interior type"
             >
-              {quickServices.map(({ id, label, Icon }) => (
+              {quickServices.map(({ id, label }) => (
                 <button
                   key={id}
                   type="button"
@@ -197,7 +206,13 @@ export function QuoteForm({
                     setShowServices(false);
                   }}
                 >
-                  <Icon size={21} aria-hidden /> {label}
+                  <Image
+                    src={`/designs/quote/${id}.webp`}
+                    alt=""
+                    width={90}
+                    height={54}
+                  />{" "}
+                  {label}
                 </button>
               ))}
               <button
@@ -205,7 +220,13 @@ export function QuoteForm({
                 aria-pressed={showServices}
                 onClick={() => setShowServices(true)}
               >
-                <LayoutGrid size={21} aria-hidden /> Other
+                <Image
+                  src="/designs/finishes.webp"
+                  alt=""
+                  width={90}
+                  height={54}
+                />{" "}
+                Other
               </button>
             </div>
           </div>
@@ -273,13 +294,22 @@ export function QuoteForm({
         hidden={stepped && step !== 1}
         disabled={stepped && step < 2 && step !== 1}
       >
+        {stepped && designPrompts[workType] && (
+          <Input
+            id={`${prefix}-design-preference`}
+            name="designPreference"
+            label={designPrompts[workType][0]}
+            placeholder={designPrompts[workType][1]}
+            maxLength={40}
+          />
+        )}
         <label className="grid gap-1.5 text-sm font-bold">
           Project details (optional)
           <textarea
             name="message"
             rows={3}
             defaultValue={visit ? "I’d like to request a site visit." : ""}
-            maxLength={stepped ? 1800 : 2000}
+            maxLength={stepped ? 1750 : 2000}
             className="rounded-card border border-foreground/25 p-3 font-medium"
           />
         </label>
