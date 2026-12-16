@@ -88,7 +88,6 @@ export function InteriorShowcase() {
   const video = useRef<HTMLVideoElement>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const paused = useRef(false);
-  const touch = useRef<number | null>(null);
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -97,7 +96,7 @@ export function InteriorShowcase() {
   useEffect(() => {
     gsap.registerPlugin(Flip, ScrollTrigger);
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
+    media.add("(min-width: 980px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
       const root = section.current;
       if (!root) return;
       gsap.from(
@@ -156,7 +155,7 @@ export function InteriorShowcase() {
       return;
     video.current?.pause();
     paused.current = false;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (matchMedia("(max-width: 979px), (pointer: coarse), (prefers-reduced-motion: reduce)").matches) {
       setActive(next);
       setMuted(true);
       setPlaying(false);
@@ -231,15 +230,6 @@ export function InteriorShowcase() {
               return;
             event.preventDefault();
             select(active + (event.key === "ArrowRight" ? 1 : -1));
-          }}
-          onTouchStart={(event) => {
-            touch.current = event.touches[0].clientX;
-          }}
-          onTouchEnd={(event) => {
-            if (touch.current === null) return;
-            const distance = touch.current - event.changedTouches[0].clientX;
-            touch.current = null;
-            if (Math.abs(distance) > 50) select(active + Math.sign(distance));
           }}
         >
           {items.map((item, index) => {

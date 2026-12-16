@@ -14,16 +14,15 @@ export function SmoothScroll() {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
     if (pathname === "/contact") return;
 
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
+    media.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
       const lenis = new Lenis({
         duration: 1.25,
         smoothWheel: true,
         wheelMultiplier: 0.85,
-        syncTouch: true,
-        touchMultiplier: 0.8,
         anchors: true,
         stopInertiaOnNavigate: true,
         prevent: (node) => !!node.closest(nativeScroll),

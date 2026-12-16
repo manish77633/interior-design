@@ -42,8 +42,13 @@ export async function apiResponse(path: string) {
   const base = process.env.API_BASE_URL ?? browserApi;
   if (!base) return null;
   try {
+    // In dev, handle an offline API in this request instead of a background revalidation.
+    const cacheOptions: RequestInit =
+      process.env.NODE_ENV === "development"
+        ? { cache: "no-store" }
+        : { next: { revalidate: 60 } };
     return await fetch(`${base.replace(/\/$/, "")}${path}`, {
-      next: { revalidate: 60 },
+      ...cacheOptions,
       signal: AbortSignal.timeout(3500),
     });
   } catch {

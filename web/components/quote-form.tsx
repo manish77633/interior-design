@@ -7,6 +7,7 @@ import Link from "next/link";
 import { browserApi } from "@/lib/api";
 import { content } from "@/lib/content";
 import { Button, Input } from "./ui";
+import { EnquiryArea, EnquiryLocation } from "./enquiry-fields";
 
 const quickServices = [
   { id: "wall-panels", label: "Walls" },
@@ -16,60 +17,6 @@ const quickServices = [
   { id: "tv-units", label: "TV Units" },
   { id: "beds", label: "Beds" },
 ];
-
-const defaultCities = [
-  "Delhi", "Noida", "Greater Noida", "Gurugram", "Ghaziabad", "Faridabad",
-];
-const areaRanges = [
-  "Up to 100 sq ft", "101–250 sq ft", "251–500 sq ft",
-  "501–1,000 sq ft", "Over 1,000 sq ft", "Not sure yet",
-];
-
-function EnquiryChoice({
-  id, name, label, placeholder, options, customLabel, maxLength, required,
-}: {
-  id: string;
-  name: string;
-  label: string;
-  placeholder: string;
-  options: readonly string[];
-  customLabel: string;
-  maxLength: number;
-  required?: boolean;
-}) {
-  const [custom, setCustom] = useState(false);
-
-  return (
-    <div className="grid content-start gap-2">
-      <label className="grid gap-1.5 text-sm font-bold" htmlFor={id}>
-        {label}
-        <select
-          id={id}
-          name={custom ? undefined : name}
-          defaultValue=""
-          onChange={(event) => setCustom(event.currentTarget.value === "__other__")}
-          className="min-h-11 w-full rounded-card border border-foreground/25 bg-white px-3 font-medium"
-          required={required}
-        >
-          <option value="" disabled={required}>{placeholder}</option>
-          {options.map((option) => <option key={option} value={option}>{option}</option>)}
-          <option value="__other__">Other</option>
-        </select>
-      </label>
-      {custom && (
-        <Input
-          id={`${id}-other`}
-          name={name}
-          label={customLabel}
-          minLength={2}
-          maxLength={maxLength}
-          autoComplete={name === "city" ? "address-level2" : undefined}
-          required
-        />
-      )}
-    </div>
-  );
-}
 
 const designPrompts: Record<string, [string, string]> = {
   ceilings: ["Ceiling design type", "e.g. Layered cove or not sure"],
@@ -89,7 +36,7 @@ export function QuoteForm({
   prefix = "quote",
   stepped = false,
   contact = false,
-  cities = defaultCities,
+  cities,
 }: {
   category?: string;
   project?: string;
@@ -149,6 +96,11 @@ export function QuoteForm({
       if (email) {
         payload.set("message", [`Email: ${email}`, payload.get("message")].filter(Boolean).join("\n\n"));
       }
+    }
+    const state = String(payload.get("state") ?? "").trim();
+    payload.delete("state");
+    if (state) {
+      payload.set("message", [`State / region: ${state}`, payload.get("message")].filter(Boolean).join("\n\n"));
     }
     const photos = payload
       .getAll("photos")
@@ -315,7 +267,7 @@ export function QuoteForm({
             required
             value={workType}
             onChange={(event) => setWorkType(event.target.value)}
-            className="min-h-11 rounded-card border border-foreground/25 bg-white px-3 font-medium"
+            className="enquiry-select"
           >
             <option value="" disabled>
               Select a service
@@ -342,13 +294,7 @@ export function QuoteForm({
               placeholder="e.g. Bedroom"
               maxLength={60}
             />
-            <Input
-              id={`${prefix}-area`}
-              name="area"
-              label="Approximate area (optional)"
-              maxLength={80}
-              placeholder="e.g. 120 sq ft"
-            />
+            <EnquiryArea id={`${prefix}-area`} />
           </div>
         )}
         {stepped && (
@@ -381,7 +327,7 @@ export function QuoteForm({
             name="message"
             rows={3}
             defaultValue={visit ? "I’d like to request a site visit." : ""}
-            maxLength={contact ? 1790 : stepped ? 1750 : 2000}
+            maxLength={contact ? 1680 : stepped ? 1650 : 1890}
             className="rounded-card border border-foreground/25 p-3 font-medium"
           />
         </label>
@@ -435,48 +381,8 @@ export function QuoteForm({
               autoComplete="email"
             />
           )}
-          {contact ? (
-            <EnquiryChoice
-              id={`${prefix}-city`}
-              name="city"
-              label="City or locality"
-              placeholder="Select a city or locality"
-              options={cities}
-              customLabel="Enter your city or locality"
-              maxLength={90}
-              required
-            />
-          ) : (
-            <Input
-              id={`${prefix}-city`}
-              name="city"
-              label="City or locality"
-              minLength={2}
-              maxLength={90}
-              autoComplete="address-level2"
-              required
-            />
-          )}
-          {contact && !stepped && (
-            <EnquiryChoice
-              id={`${prefix}-area`}
-              name="area"
-              label="Approximate area (optional)"
-              placeholder="Select an area range"
-              options={areaRanges}
-              customLabel="Enter the approximate area"
-              maxLength={80}
-            />
-          )}
-          {!contact && !stepped && (
-            <Input
-              id={`${prefix}-area`}
-              name="area"
-              label="Approximate area (optional)"
-              maxLength={80}
-              placeholder="e.g. 120 sq ft"
-            />
-          )}
+          <EnquiryLocation prefix={prefix} cities={cities} />
+          {!stepped && <EnquiryArea id={`${prefix}-area`} />}
         </div>
       </fieldset>
       <label className="hidden" aria-hidden>

@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useId, useRef, type ReactNode } from "react";
 import { Button, Input } from "./ui";
+import { EnquiryArea, EnquiryLocation } from "./enquiry-fields";
 
 export function Modal({
   trigger,
@@ -69,11 +70,8 @@ export function EnquiryPreview({
           autoComplete="tel"
           inputMode="tel"
         />
-        <Input
-          id={`${inputId}-city`}
-          label="City or locality"
-          autoComplete="address-level2"
-        />
+        <EnquiryLocation prefix={inputId} />
+        <EnquiryArea id={`${inputId}-area`} />
         <Button disabled>Send enquiry</Button>
       </div>
     </Modal>

@@ -28,7 +28,7 @@ export function LifestyleShowcase() {
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
 
-    media.add("(prefers-reduced-motion: no-preference)", () => {
+    media.add("(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
       const select = gsap.utils.selector(element);
       const entrance = gsap.timeline({
         defaults: { ease: "power3.out" },

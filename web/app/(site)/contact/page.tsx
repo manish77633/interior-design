@@ -44,11 +44,11 @@ export default async function ContactPage() {
   const email = process.env.BUSINESS_EMAIL?.trim();
   const address = process.env.BUSINESS_ADDRESS?.trim();
   const hours = process.env.BUSINESS_OPENING_HOURS?.trim();
-  const serviceAreas = process.env.BUSINESS_SERVICE_AREAS?.trim();
-  const cities = Array.from(new Set(serviceAreas?.split(/[,\n]/).map((city) => city.trim()).filter(
-    (city) => city.length >= 2 && city.length <= 90,
-  )));
-  const mapQuery = address ? encodeURIComponent(address) : null;
+  const configuredCities = process.env.BUSINESS_SERVICE_AREAS?.split(/[,\n]/)
+    .map((city) => city.trim())
+    .filter((city) => city.length >= 2 && city.length <= 90 && !/^jaipur$/i.test(city));
+  const cities = [...new Set(["Jaipur", ...(configuredCities ?? [])])];
+  const mapQuery = encodeURIComponent(address || "Jaipur, Rajasthan");
   const options = [
     { Icon: Phone, title: "Call Us", copy: "Talk through your project with our team.", href: phone && /^\+?\d{8,15}$/.test(phone) ? `tel:${phone}` : null },
     { Icon: MessageCircle, title: "WhatsApp", copy: "Chat with us about your project.", href: whatsapp },
@@ -143,7 +143,7 @@ export default async function ContactPage() {
             <p className={styles.eyebrow}>Send us a message</p>
             <h2 id="enquiry-title" className="font-display">Tell us about your project</h2>
             <p>Share your locality, project type and what you’d like to build.</p>
-            <QuoteForm prefix="contact" contact cities={cities.length ? cities : undefined} />
+            <QuoteForm prefix="contact" contact cities={cities} />
           </div>
         </section>
 
@@ -164,27 +164,18 @@ export default async function ContactPage() {
                 <div><strong>Opening hours</strong><p>{hours}</p></div>
               </div>
             )}
-            {serviceAreas && (
-              <div className={styles.locationDetail}>
-                <MapPin size={21} aria-hidden />
-                <div><strong>Service areas</strong><p>{serviceAreas}</p></div>
-              </div>
-            )}
-            {mapQuery ? (
+            <div className={styles.locationDetail}>
+              <MapPin size={21} aria-hidden />
+              <div><strong>Service areas</strong><p>{cities.join(", ")}</p></div>
+            </div>
+            {address ? (
               <a href={`https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`} className={buttonClass("outline")} target="_blank" rel="noopener noreferrer">Get Directions <ArrowRight size={16} aria-hidden /></a>
             ) : (
               <Link href={visit} className={buttonClass("outline")}>Request a Site Visit <ArrowRight size={16} aria-hidden /></Link>
             )}
           </div>
           <div className={styles.locationMedia} data-contact-image>
-            {mapQuery ? (
-              <iframe title="Map of the Forma PVC Experience Centre" loading="lazy" src={`https://maps.google.com/maps?q=${mapQuery}&output=embed`} referrerPolicy="strict-origin-when-cross-origin" />
-            ) : (
-              <div className={styles.locationPlaceholder}>
-                <MapPin size={29} aria-hidden />
-                <p>Studio map unavailable</p>
-              </div>
-            )}
+            <iframe title={address ? "Map of the Forma PVC Experience Centre" : "Map of Jaipur, Rajasthan"} loading="lazy" src={`https://maps.google.com/maps?q=${mapQuery}&output=embed`} referrerPolicy="strict-origin-when-cross-origin" />
           </div>
         </section>
 

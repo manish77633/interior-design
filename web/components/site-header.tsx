@@ -16,7 +16,7 @@ import { content } from "@/lib/content";
 import { homeContent, photos } from "@/lib/home-content";
 
 function serviceHref(id: string) {
-  return id === "wall-panels" ? "/designs?category=wall-panels" : `/services#${id}`;
+  return `/designs?category=${encodeURIComponent(id)}`;
 }
 
 const { brand, navigation } = content;

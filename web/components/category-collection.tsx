@@ -22,14 +22,8 @@ export function CategoryCollection({ categories }: { categories: Category[] }) {
 
     const media = gsap.matchMedia();
     media.add(
-      {
-        desktop: "(min-width: 1024px)",
-        mobile: "(max-width: 1023px)",
-        reduce: "(prefers-reduced-motion: reduce)",
-      },
-      ({ conditions }) => {
-        if (conditions?.reduce) return;
-        const desktop = !!conditions?.desktop;
+      "(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+      () => {
         const cards = Array.from(
           grid.querySelectorAll<HTMLLIElement>("[data-category-card]"),
         );
@@ -51,20 +45,12 @@ export function CategoryCollection({ categories }: { categories: Category[] }) {
             (header ? parseFloat(getComputedStyle(header).top) || 0 : 0);
           section!.style.setProperty("--category-navbar", `${headerBottom}px`);
           centerX = grid!.clientWidth / 2;
-          centerY = desktop
-            ? grid!.clientHeight / 2
-            : Math.min(190, window.innerHeight * 0.25);
-          stackWidth = desktop
-            ? gsap.utils.clamp(
-                320,
-                360,
-                (window.innerHeight - headerBottom) * 0.55,
-              )
-            : Math.min(
-                260,
-                grid!.clientWidth * 0.71,
-                window.innerHeight * 0.39,
-              );
+          centerY = grid!.clientHeight / 2;
+          stackWidth = gsap.utils.clamp(
+            320,
+            360,
+            (window.innerHeight - headerBottom) * 0.55,
+          );
           positions = cards.map((card) => ({
             x: centerX - card.offsetLeft - card.offsetWidth / 2,
             y: centerY - stackWidth / 2 - card.offsetTop,
@@ -82,12 +68,11 @@ export function CategoryCollection({ categories }: { categories: Category[] }) {
                 ? 0
                 : direction(index) *
                   (open
-                    ? (desktop ? 48 : 20) + depth[index] * (desktop ? 106 : 40)
-                    : depth[index] * (desktop ? 15 : 8))),
+                    ? 48 + depth[index] * 106
+                    : depth[index] * 15)),
             y: (index: number) =>
               positions[index].y +
-              depth[index] *
-                (open ? (desktop ? 32 : 15) : desktop ? 28 + lift : 14 + lift),
+              depth[index] * (open ? 32 : 28 + lift),
             scale: (index: number) =>
               (stackWidth / positions[index].width) *
               (1 - depth[index] * (open ? 0.14 : 0.095)),
@@ -95,15 +80,14 @@ export function CategoryCollection({ categories }: { categories: Category[] }) {
               index === 0
                 ? 0
                 : direction(index) *
-                  depth[index] *
-                  (open ? (desktop ? 8 : 4) : desktop ? 4.5 : 2.5),
+                  depth[index] * (open ? 8 : 4.5),
           };
         }
 
         measure();
         const stacked = cardPose(false);
         const opened = cardPose(true);
-        const held = cardPose(false, desktop ? 5 : 2);
+        const held = cardPose(false, 5);
         gsap.set(cards, {
           transformOrigin: "50% 0%",
           zIndex: (index) => cards.length - index,
@@ -175,18 +159,11 @@ export function CategoryCollection({ categories }: { categories: Category[] }) {
           id: "forma-category-collection",
           trigger: section,
           animation: timeline,
-          start: () => {
-            if (desktop) return "top top";
-            const viewportCenter =
-              headerBottom + (window.innerHeight - headerBottom) / 2;
-            return `top ${viewportCenter - grid.offsetTop - centerY}px`;
-          },
-          end: () =>
-            `+=${Math.round(window.innerHeight * (desktop ? 2 : 0.25))}`,
-          pin: desktop,
-          pinSpacing: desktop,
-          scrub: desktop ? 1.2 : 0.55,
-          anticipatePin: desktop ? 1 : 0,
+          start: "top top",
+          end: () => `+=${Math.round(window.innerHeight * 2)}`,
+          pin: true,
+          scrub: 1.2,
+          anticipatePin: 1,
           invalidateOnRefresh: true,
           refreshPriority: 2,
           onRefreshInit: measure,
