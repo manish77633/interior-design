@@ -22,6 +22,10 @@ const additionalDesigns = [
   ...wardrobeDesigns,
 ];
 
+function getPublishedCategories() {
+  return getApi<CatalogCategory[]>("/categories");
+}
+
 export async function getCatalog(
   category = "",
   q = "",
@@ -39,7 +43,7 @@ export async function getCatalog(
   const extraDesigns = additionalDesigns.filter(
     (project) => project.categorySlug === category && matchesSearch(project),
   );
-  if (result) {
+  if (result && (result.total > 0 || (await getPublishedCategories())?.length)) {
     const items = result.items.map(normalizeProject);
     if (page === 1) {
       items.unshift(
@@ -67,16 +71,16 @@ export async function getCatalog(
 }
 
 export async function getCategories(): Promise<CatalogCategory[]> {
-  return (
-    (await getApi<CatalogCategory[]>("/categories")) ??
-    homeContent.categories.map((category) => ({
+  const published = await getPublishedCategories();
+  return published?.length
+    ? published
+    : homeContent.categories.map((category) => ({
       id: category.id,
       slug: category.id,
       name: category.name,
       description: category.description,
       imageUrl: category.image.src,
-    }))
-  );
+    }));
 }
 
 export async function findProject(
@@ -86,7 +90,10 @@ export async function findProject(
   const extraDesign = additionalDesigns.find(
     (project) => project.slug === slug,
   );
-  if (response?.status === 404) return extraDesign;
+  if (response?.status === 404) {
+    if (extraDesign || (await getPublishedCategories())?.length) return extraDesign;
+    return initialProjects.find((project) => project.slug === slug);
+  }
   if (response?.ok)
     return normalizeProject((await response.json()) as CatalogProject);
   return (
@@ -100,7 +107,7 @@ export async function getPortfolioProjects(category: string) {
     ...(category ? { category } : {}),
   });
   const first = await getApi<CatalogResponse>(`/projects?${params}`);
-  const projects = first
+  const projects = first && (first.total > 0 || (await getPublishedCategories())?.length)
     ? [
         ...first.items,
         ...(
