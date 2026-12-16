@@ -74,6 +74,8 @@ export function CategoryCollection({ categories }: { categories: Category[] }) {
 
         function cardPose(open: boolean, lift = 0) {
           return {
+            // Keep measured offsets in pixels when GSAP reparses transforms.
+            xPercent: 0,
             x: (index: number) =>
               positions[index].x +
               (index === 0
@@ -130,6 +132,7 @@ export function CategoryCollection({ categories }: { categories: Category[] }) {
             opened,
             {
               x: 0,
+              xPercent: 0,
               y: 0,
               rotation: 0,
               scale: 1,

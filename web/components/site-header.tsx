@@ -3,9 +3,6 @@
 import {
   ArrowRight,
   ChevronDown,
-  CircleHelp,
-  Film,
-  Mail,
   Menu,
   MessageCircle,
   Search as SearchIcon,
@@ -174,7 +171,7 @@ export function SiteHeader({
     undefined,
   );
   const [panel, setPanel] = useState<
-    "services" | "resources" | "search" | null
+    "services" | "search" | null
   >(null);
   const [pastHero, setPastHero] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
@@ -189,15 +186,12 @@ export function SiteHeader({
     setPanel(panel === next ? null : next);
   }
 
-  function openHover(
-    next: "services" | "resources",
-    button: HTMLButtonElement,
-  ) {
+  function openServices(button: HTMLButtonElement) {
     clearTimeout(hoverTimer.current);
     if (panel === "search") return;
     trigger.current = button;
-    if (panel !== next) setPreviewId(null);
-    setPanel(next);
+    if (panel !== "services") setPreviewId(null);
+    setPanel("services");
   }
 
   function queueHoverClose() {
@@ -302,7 +296,7 @@ export function SiteHeader({
       onPointerLeave={(event) => {
         if (
           event.pointerType === "mouse" &&
-          (panel === "services" || panel === "resources")
+          panel === "services"
         ) {
           clearTimeout(hoverTimer.current);
           setPanel(null);
@@ -340,19 +334,11 @@ export function SiteHeader({
             >
               Home
             </Link>
-            <Link
-              href="/work"
-              onClick={() => setPanel(null)}
-              aria-current={pathname === "/work" ? "page" : undefined}
-              className="forma-nav-link"
-            >
-              Our Work
-            </Link>
             <button
               type="button"
               onPointerEnter={(event) => {
                 if (event.pointerType === "mouse")
-                  openHover("services", event.currentTarget);
+                  openServices(event.currentTarget);
               }}
               onPointerLeave={(event) => {
                 if (event.pointerType === "mouse" && panel === "services")
@@ -363,7 +349,7 @@ export function SiteHeader({
                   event.detail > 0 &&
                   matchMedia("(hover: hover) and (pointer: fine)").matches
                 ) {
-                  openHover("services", event.currentTarget);
+                  openServices(event.currentTarget);
                 } else {
                   toggle("services", event.currentTarget);
                 }
@@ -382,32 +368,6 @@ export function SiteHeader({
             >
               Design Ideas
             </Link>
-            <button
-              type="button"
-              onPointerEnter={(event) => {
-                if (event.pointerType === "mouse")
-                  openHover("resources", event.currentTarget);
-              }}
-              onPointerLeave={(event) => {
-                if (event.pointerType === "mouse" && panel === "resources")
-                  queueHoverClose();
-              }}
-              onClick={(event) => {
-                if (
-                  event.detail > 0 &&
-                  matchMedia("(hover: hover) and (pointer: fine)").matches
-                ) {
-                  openHover("resources", event.currentTarget);
-                } else {
-                  toggle("resources", event.currentTarget);
-                }
-              }}
-              aria-expanded={panel === "resources"}
-              aria-controls={panel === "resources" ? panelId : undefined}
-              className="forma-nav-link"
-            >
-              Resources <ChevronDown size={15} aria-hidden />
-            </button>
             <Link
               href="/about"
               onClick={() => setPanel(null)}
@@ -415,6 +375,14 @@ export function SiteHeader({
               className="forma-nav-link"
             >
               About
+            </Link>
+            <Link
+              href="/contact"
+              className="forma-nav-link"
+              onClick={() => setPanel(null)}
+              aria-current={pathname === "/contact" ? "page" : undefined}
+            >
+              Contact Us
             </Link>
           </div>
         </nav>
@@ -457,147 +425,103 @@ export function SiteHeader({
           </Link>
         </div>
       </div>
-      {(panel === "services" || panel === "resources") && (
+      {panel === "services" && (
         <div
           id={panelId}
-          className={`forma-nav-panel ${panel === "services" ? "forma-nav-mega" : "forma-nav-resources"}`}
+          className="forma-nav-panel forma-nav-mega"
           onPointerEnter={() => clearTimeout(hoverTimer.current)}
           onPointerLeave={(event) => {
             if (event.pointerType === "mouse") queueHoverClose();
           }}
         >
-          {panel === "resources" && (
-            <nav aria-label="Resources" className="forma-resources-grid">
-              {[
-                {
-                  href: "/#reels-heading",
-                  title: "Project Walkthroughs",
-                  detail: "See interiors in motion",
-                  Icon: Film,
-                },
-                {
-                  href: "/#faq",
-                  title: "FAQs",
-                  detail: "Materials, planning and installation",
-                  Icon: CircleHelp,
-                },
-                {
-                  href: "/contact",
-                  title: "Contact",
-                  detail: "Talk to Forma PVC Studio",
-                  Icon: Mail,
-                },
-              ].map(({ href, title, detail, Icon }) => (
+          <div className="forma-mega-intro">
+            <p className="text-xs font-bold uppercase tracking-[.18em]">
+              Our Services
+            </p>
+            <h2 className="mt-4 font-display text-[clamp(1.65rem,2.7vw,2.6rem)] leading-tight">
+              Explore Our{" "}
+              <em className="block text-action">PVC Solutions</em>
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#565247]">
+              Custom PVC interiors for every space.
+            </p>
+            <Link
+              href="/services"
+              onClick={() => setPanel(null)}
+              className="mt-4 inline-flex min-h-11 items-center gap-3 text-sm font-bold"
+            >
+              <span className="grid size-9 place-items-center rounded-full border border-current">
+                <ArrowRight size={17} aria-hidden />
+              </span>
+              View All Services
+            </Link>
+          </div>
+          <nav
+            aria-label="Interior services"
+            className="forma-mega-products"
+          >
+            {featuredServices
+              .flatMap((id) =>
+                services.filter((service) => service.id === id),
+              )
+              .map((service) => (
                 <Link
-                  href={href}
-                  key={href}
+                  key={service.id}
+                  href={`/services#${service.id}`}
                   onClick={() => setPanel(null)}
-                  className="forma-resource"
+                  onPointerEnter={() => setPreviewId(service.id)}
+                  onFocus={() => setPreviewId(service.id)}
+                  data-preview={
+                    previewId === service.id ? "true" : undefined
+                  }
+                  className="forma-mega-product"
                 >
-                  <span className="forma-resource-icon">
-                    <Icon size={20} aria-hidden />
-                  </span>
-                  <span className="forma-resource-copy">
-                    <strong>{title}</strong>
-                    <small>{detail}</small>
-                  </span>
-                  <ArrowRight size={16} aria-hidden />
+                  <Image
+                    src={
+                      homeContent.categories.find(
+                        (category) => category.id === service.id,
+                      )?.image.src ?? photos.living.src
+                    }
+                    width={68}
+                    height={60}
+                    alt=""
+                    className="size-[52px] shrink-0 rounded-xl object-cover xl:h-[60px] xl:w-[68px]"
+                  />
+                  <span>{service.name}</span>
+                  <ArrowRight
+                    size={17}
+                    className="ml-auto shrink-0"
+                    aria-hidden
+                  />
                 </Link>
               ))}
-            </nav>
-          )}
-          {panel === "services" && (
-            <>
-              <div className="forma-mega-intro">
-                <p className="text-xs font-bold uppercase tracking-[.18em]">
-                  Our Services
-                </p>
-                <h2 className="mt-4 font-display text-[clamp(1.65rem,2.7vw,2.6rem)] leading-tight">
-                  Explore Our{" "}
-                  <em className="block text-action">PVC Solutions</em>
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#565247]">
-                  Custom PVC interiors for every space.
-                </p>
-                <Link
-                  href="/services"
-                  onClick={() => setPanel(null)}
-                  className="mt-4 inline-flex min-h-11 items-center gap-3 text-sm font-bold"
-                >
-                  <span className="grid size-9 place-items-center rounded-full border border-current">
-                    <ArrowRight size={17} aria-hidden />
-                  </span>
-                  View All Services
-                </Link>
-              </div>
-              <nav
-                aria-label="Interior services"
-                className="forma-mega-products"
-              >
-                {featuredServices
-                  .flatMap((id) =>
-                    services.filter((service) => service.id === id),
-                  )
-                  .map((service) => (
-                    <Link
-                      key={service.id}
-                      href={`/services#${service.id}`}
-                      onClick={() => setPanel(null)}
-                      onPointerEnter={() => setPreviewId(service.id)}
-                      onFocus={() => setPreviewId(service.id)}
-                      data-preview={
-                        previewId === service.id ? "true" : undefined
-                      }
-                      className="forma-mega-product"
-                    >
-                      <Image
-                        src={
-                          homeContent.categories.find(
-                            (category) => category.id === service.id,
-                          )?.image.src ?? photos.living.src
-                        }
-                        width={68}
-                        height={60}
-                        alt=""
-                        className="size-[52px] shrink-0 rounded-xl object-cover xl:h-[60px] xl:w-[68px]"
-                      />
-                      <span>{service.name}</span>
-                      <ArrowRight
-                        size={17}
-                        className="ml-auto shrink-0"
-                        aria-hidden
-                      />
-                    </Link>
-                  ))}
-              </nav>
-              <Link
-                href={
-                  previewService
-                    ? `/services#${previewService.id}`
-                    : "/services"
-                }
-                onClick={() => setPanel(null)}
-                className="forma-mega-preview relative isolate flex min-h-56 items-end overflow-hidden rounded-2xl text-white"
-              >
-                <Image
-                  key={previewPhoto.src}
-                  src={previewPhoto.src}
-                  alt=""
-                  fill
-                  sizes="360px"
-                  className="forma-mega-preview-photo -z-20 object-cover"
-                />
-                <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/85 to-transparent" />
-                <span className="flex w-full items-end justify-between gap-3 p-5 text-lg leading-tight">
-                  {previewService?.name ??
-                    "Custom PVC Interiors for Modern Homes"}
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full border border-current">
-                    <ArrowRight size={17} aria-hidden />
-                  </span>
-                </span>
-              </Link>
-            </>
-          )}
+          </nav>
+          <Link
+            href={
+              previewService
+                ? `/services#${previewService.id}`
+                : "/services"
+            }
+            onClick={() => setPanel(null)}
+            className="forma-mega-preview relative isolate flex min-h-56 items-end overflow-hidden rounded-2xl text-white"
+          >
+            <Image
+              key={previewPhoto.src}
+              src={previewPhoto.src}
+              alt=""
+              fill
+              sizes="360px"
+              className="forma-mega-preview-photo -z-20 object-cover"
+            />
+            <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/85 to-transparent" />
+            <span className="flex w-full items-end justify-between gap-3 p-5 text-lg leading-tight">
+              {previewService?.name ??
+                "Custom PVC Interiors for Modern Homes"}
+              <span className="grid size-9 shrink-0 place-items-center rounded-full border border-current">
+                <ArrowRight size={17} aria-hidden />
+              </span>
+            </span>
+          </Link>
         </div>
       )}
       <dialog
@@ -651,13 +575,6 @@ export function SiteHeader({
             >
               Home
             </Link>
-            <Link
-              href="/work"
-              aria-current={pathname === "/work" ? "page" : undefined}
-              onClick={closeDrawer}
-            >
-              {navigation.work}
-            </Link>
             <details name="mobile-navigation">
               <summary>
                 Services <ChevronDown size={17} aria-hidden />
@@ -683,23 +600,6 @@ export function SiteHeader({
             >
               Design Ideas
             </Link>
-            <details name="mobile-navigation">
-              <summary>
-                Resources <ChevronDown size={17} aria-hidden />
-              </summary>
-              <ul>
-                <li>
-                  <Link href="/#reels-heading" onClick={closeDrawer}>
-                    Project Walkthroughs
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#faq" onClick={closeDrawer}>
-                    FAQs
-                  </Link>
-                </li>
-              </ul>
-            </details>
             <Link
               href="/about"
               aria-current={pathname === "/about" ? "page" : undefined}
@@ -707,13 +607,14 @@ export function SiteHeader({
             >
               About
             </Link>
-          </nav>
-          <div className="forma-mobile-contact">
-            <Link href="/contact" onClick={closeDrawer}>
-              <Mail size={19} aria-hidden /> Contact Us{" "}
-              <ArrowRight size={17} aria-hidden />
+            <Link
+              href="/contact"
+              onClick={closeDrawer}
+              aria-current={pathname === "/contact" ? "page" : undefined}
+            >
+              Contact Us
             </Link>
-          </div>
+          </nav>
         </div>
       </dialog>
     </header>

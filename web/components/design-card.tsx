@@ -54,7 +54,9 @@ export function DesignCard({
             {project.sample && " · Concept"}
           </p>
           <h3 className="font-heading font-semibold">
-            <Link href={href}>{project.name}</Link>
+            <Link href={href} className="block truncate" title={project.name}>
+              {project.name}
+            </Link>
           </h3>
           <p className="portfolio-card-description">{project.description}</p>
           {finish && <p>Finish shown: {finish}</p>}

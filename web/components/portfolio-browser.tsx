@@ -269,7 +269,7 @@ export function PortfolioBrowser({
         >
           <ArrowLeft size={18} aria-hidden />
         </button>
-        <div ref={rail} className="portfolio-category-rail">
+        <div ref={rail} className="portfolio-category-rail" data-lenis-prevent-horizontal>
           {categoryItems.map(({ slug, name, photo }) => (
             <Link
               key={slug}

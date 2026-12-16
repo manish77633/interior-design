@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CircleCheck } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -16,6 +16,60 @@ const quickServices = [
   { id: "tv-units", label: "TV Units" },
   { id: "beds", label: "Beds" },
 ];
+
+const defaultCities = [
+  "Delhi", "Noida", "Greater Noida", "Gurugram", "Ghaziabad", "Faridabad",
+];
+const areaRanges = [
+  "Up to 100 sq ft", "101–250 sq ft", "251–500 sq ft",
+  "501–1,000 sq ft", "Over 1,000 sq ft", "Not sure yet",
+];
+
+function EnquiryChoice({
+  id, name, label, placeholder, options, customLabel, maxLength, required,
+}: {
+  id: string;
+  name: string;
+  label: string;
+  placeholder: string;
+  options: readonly string[];
+  customLabel: string;
+  maxLength: number;
+  required?: boolean;
+}) {
+  const [custom, setCustom] = useState(false);
+
+  return (
+    <div className="grid content-start gap-2">
+      <label className="grid gap-1.5 text-sm font-bold" htmlFor={id}>
+        {label}
+        <select
+          id={id}
+          name={custom ? undefined : name}
+          defaultValue=""
+          onChange={(event) => setCustom(event.currentTarget.value === "__other__")}
+          className="min-h-11 w-full rounded-card border border-foreground/25 bg-white px-3 font-medium"
+          required={required}
+        >
+          <option value="" disabled={required}>{placeholder}</option>
+          {options.map((option) => <option key={option} value={option}>{option}</option>)}
+          <option value="__other__">Other</option>
+        </select>
+      </label>
+      {custom && (
+        <Input
+          id={`${id}-other`}
+          name={name}
+          label={customLabel}
+          minLength={2}
+          maxLength={maxLength}
+          autoComplete={name === "city" ? "address-level2" : undefined}
+          required
+        />
+      )}
+    </div>
+  );
+}
 
 const designPrompts: Record<string, [string, string]> = {
   ceilings: ["Ceiling design type", "e.g. Layered cove or not sure"],
@@ -34,12 +88,16 @@ export function QuoteForm({
   visit = false,
   prefix = "quote",
   stepped = false,
+  contact = false,
+  cities = defaultCities,
 }: {
   category?: string;
   project?: string;
   visit?: boolean;
   prefix?: string;
   stepped?: boolean;
+  contact?: boolean;
+  cities?: readonly string[];
 }) {
   const requestId = useRef<string | null>(null);
   const pending = useRef(false);
@@ -84,6 +142,13 @@ export function QuoteForm({
         "message",
         [...context, payload.get("message")].filter(Boolean).join("\n"),
       );
+    }
+    if (contact) {
+      const email = String(payload.get("email") ?? "").trim();
+      payload.delete("email");
+      if (email) {
+        payload.set("message", [`Email: ${email}`, payload.get("message")].filter(Boolean).join("\n\n"));
+      }
     }
     const photos = payload
       .getAll("photos")
@@ -137,10 +202,16 @@ export function QuoteForm({
 
   if (status === "success")
     return (
-      <div className="rounded-card border border-line bg-soft p-5">
-        <p role="status" className="font-bold">
-          {message}
-        </p>
+      <div className="rounded-card border border-line bg-soft p-5" data-contact-success={contact || undefined}>
+        <div role="status">
+          {contact && (
+            <p className="mb-2 flex items-center gap-2 font-bold">
+              <CircleCheck size={22} className="shrink-0 text-action" aria-hidden />
+              Thank you for sharing your project.
+            </p>
+          )}
+          <p className={contact ? "text-sm" : "font-bold"}>{message}</p>
+        </div>
         <Link
           href="/designs"
           className="mt-2 inline-flex min-h-10 items-center text-sm font-bold text-action"
@@ -238,7 +309,7 @@ export function QuoteForm({
               : "grid gap-1.5 text-sm font-bold"
           }
         >
-          Type of work
+          {contact ? "Project type" : "Type of work"}
           <select
             name="workType"
             required
@@ -258,7 +329,8 @@ export function QuoteForm({
                 {name}
               </option>
             ))}
-            <option value="multiple">Multiple services</option>
+            <option value="multiple">{contact ? "Complete Interior Work" : "Multiple services"}</option>
+            {contact && <option value="other">Other</option>}
           </select>
         </label>
         {stepped && (
@@ -309,7 +381,7 @@ export function QuoteForm({
             name="message"
             rows={3}
             defaultValue={visit ? "I’d like to request a site visit." : ""}
-            maxLength={stepped ? 1750 : 2000}
+            maxLength={contact ? 1790 : stepped ? 1750 : 2000}
             className="rounded-card border border-foreground/25 p-3 font-medium"
           />
         </label>
@@ -337,7 +409,7 @@ export function QuoteForm({
           <Input
             id={`${prefix}-name`}
             name="name"
-            label="Name"
+            label={contact ? "Full name" : "Name"}
             minLength={2}
             maxLength={90}
             autoComplete="name"
@@ -346,23 +418,57 @@ export function QuoteForm({
           <Input
             id={`${prefix}-phone`}
             name="phone"
-            label="Phone"
+            label={contact ? "Mobile number" : "Phone"}
             type="tel"
             minLength={7}
             maxLength={20}
             autoComplete="tel"
             required
           />
-          <Input
-            id={`${prefix}-city`}
-            name="city"
-            label="City or locality"
-            minLength={2}
-            maxLength={90}
-            autoComplete="address-level2"
-            required
-          />
-          {!stepped && (
+          {contact && (
+            <Input
+              id={`${prefix}-email`}
+              name="email"
+              label="Email address (optional)"
+              type="email"
+              maxLength={200}
+              autoComplete="email"
+            />
+          )}
+          {contact ? (
+            <EnquiryChoice
+              id={`${prefix}-city`}
+              name="city"
+              label="City or locality"
+              placeholder="Select a city or locality"
+              options={cities}
+              customLabel="Enter your city or locality"
+              maxLength={90}
+              required
+            />
+          ) : (
+            <Input
+              id={`${prefix}-city`}
+              name="city"
+              label="City or locality"
+              minLength={2}
+              maxLength={90}
+              autoComplete="address-level2"
+              required
+            />
+          )}
+          {contact && !stepped && (
+            <EnquiryChoice
+              id={`${prefix}-area`}
+              name="area"
+              label="Approximate area (optional)"
+              placeholder="Select an area range"
+              options={areaRanges}
+              customLabel="Enter the approximate area"
+              maxLength={80}
+            />
+          )}
+          {!contact && !stepped && (
             <Input
               id={`${prefix}-area`}
               name="area"
@@ -408,7 +514,7 @@ export function QuoteForm({
             : status === "sending"
               ? "Sending…"
               : "Send enquiry"}
-          {stepped && <ArrowRight size={17} aria-hidden />}
+          {(stepped || contact) && <ArrowRight size={17} aria-hidden />}
         </Button>
       </div>
     </form>

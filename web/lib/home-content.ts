@@ -30,6 +30,7 @@ export const photos = {
     "Modular olive and oak kitchen with a stone-look backsplash",
   ),
   wardrobe: image("wardrobe", "Oak-grain sliding wardrobe with open shelving"),
+  study: image("study-table", "Fitted oak study desk with drawers and wall shelves"),
   bed: image("bed", "Platform storage bed and an oak-grain headboard"),
   table: image(
     "furniture",
@@ -107,7 +108,7 @@ const categoryImages = [
   photos.bed,
   photos.table,
   tvUnitPhotos[0],
-  photos.wardrobe,
+  photos.study,
   photos.living,
   photos.kitchen,
 ];

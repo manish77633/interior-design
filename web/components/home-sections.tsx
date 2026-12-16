@@ -2,6 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  Armchair,
+  BedDouble,
+  Columns3,
   DraftingCompass,
   Hammer,
   ShieldCheck,
@@ -16,8 +19,10 @@ import {
   photos,
   type Project,
 } from "@/lib/home-content";
-import { Accordion, buttonClass, SectionHeading } from "./ui";
+import { buttonClass, SectionHeading } from "./ui";
+import { SiteFaq } from "./site-faq";
 import { InteriorShowcase } from "./interior-showcase";
+import { LifestyleShowcase } from "./lifestyle-showcase";
 import { RoomGallery } from "./room-gallery";
 import { HorizontalGallery } from "./horizontal-gallery";
 import { CategoryCollection } from "./category-collection";
@@ -92,29 +97,25 @@ function Photo({
 
 function Promo({
   feature,
-  landscape = false,
+  Icon,
 }: {
   feature: Feature;
-  landscape?: boolean;
+  Icon: typeof BedDouble;
 }) {
   return (
     <Link
       href={feature.href}
-      className={`relative isolate flex items-center overflow-hidden rounded-lg bg-navy px-5 py-4 text-white md:px-8 ${landscape ? "aspect-[2.03]" : "aspect-[2.2]"}`}
+      className="lifestyle-promo rounded-lg"
     >
-      <div className="absolute inset-0 -z-20">
-        <Photo image={feature.image} sizes="(max-width: 767px) 100vw, 560px" />
+      <div className="lifestyle-promo-photo">
+        <Photo image={feature.image} sizes="(max-width: 639px) 55vw, 320px" />
       </div>
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-black/85 via-black/45 to-transparent" />
-      <div className="max-w-[75%]">
-        <h3 className="text-lg font-medium leading-tight md:text-[26px]">
-          {feature.title}
-        </h3>
-        <p className="mt-1 max-w-52 text-xs leading-relaxed text-white/95 md:text-sm">
-          {feature.caption}
-        </p>
-        <span className="forma-primary-cta forma-cta-light forma-cta-chip mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold">
-          Explore designs <ArrowRight size={13} aria-hidden />
+      <div className="lifestyle-promo-copy">
+        <Icon className="lifestyle-promo-icon" size={38} aria-hidden />
+        <h3>{feature.title}</h3>
+        <p>{feature.caption}</p>
+        <span className="lifestyle-promo-link">
+          Explore designs <ArrowRight size={15} aria-hidden />
         </span>
       </div>
     </Link>
@@ -258,9 +259,15 @@ export function HomeSections({ data }: { data?: HomepageData }) {
           </div>
         </div>
       </div>
-      <CategoryCollection categories={categories.map((category) =>
-        category.id === "wall-panels" ? { ...category, image: homepageWallPanel } : category
-      )} />
+      <CategoryCollection categories={categories.map((category) => {
+        if (category.id === "wall-panels") {
+          return { ...category, image: homepageWallPanel };
+        }
+        if (category.id === "study-tables" && category.image.src === photos.wardrobe.src) {
+          return { ...category, image: photos.study };
+        }
+        return category;
+      })} />
 
       <InteriorShowcase />
 
@@ -314,41 +321,17 @@ export function HomeSections({ data }: { data?: HomepageData }) {
         aria-labelledby="lifestyle-heading"
         data-reveal
       >
-        <div className="relative isolate mb-3.5 grid aspect-[1.25] min-h-48 place-items-end overflow-hidden rounded-lg bg-navy text-white md:aspect-[2.23]">
-          <div className="absolute inset-0 -z-20">
-            <Photo
-              image={photos.living}
-              sizes="(max-width: 1424px) 100vw, 1400px"
-            />
-          </div>
-          <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/85 via-transparent to-transparent" />
-          <div className="w-full px-4 pb-3 text-center md:pb-6">
-            <h2
-              id="lifestyle-heading"
-              className="text-xl font-medium uppercase tracking-wide md:text-3xl"
-            >
-              Designed for Everyday Living
-            </h2>
-            <p className="mt-1 text-xs text-white/95 md:text-base">
-              Find finishes and features that suit the way you use your home.
-            </p>
-            <Link
-              href="/designs"
-              className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium uppercase underline underline-offset-4 md:text-sm"
-            >
-              Explore designs <ArrowRight size={14} aria-hidden />
-            </Link>
-          </div>
-        </div>
-        <HorizontalGallery label="room ideas" layout="promos">
-          {homeContent.promotions.map((feature) => (
-            <Promo key={feature.title} feature={feature} landscape />
+        <LifestyleShowcase />
+        <HorizontalGallery label="room ideas" layout="promos" mobilePeek>
+          {homeContent.promotions.map((feature, index) => (
+            <Promo key={feature.title} feature={feature} Icon={[BedDouble, Armchair, Columns3][index] ?? Columns3} />
           ))}
         </HorizontalGallery>
       </section>
 
       <section
-        className="site-container pb-4 pt-8 md:pt-11"
+        id="project-walkthroughs"
+        className="site-container scroll-mt-28 pb-4 pt-8 md:pt-11"
         aria-labelledby="reels-heading"
         data-reveal
       >
@@ -549,21 +532,7 @@ export function HomeSections({ data }: { data?: HomepageData }) {
           </div>
         </section>
       )}
-      <section id="faq" className="forma-faq" aria-labelledby="faq-heading">
-        <div className="site-container forma-faq-layout">
-          <div className="forma-faq-intro">
-            <p className="forma-faq-label">FAQs</p>
-            <h2 id="faq-heading" className="font-display">
-              Frequently Asked <em>Questions</em>
-            </h2>
-            <p>Find answers about PVC interiors, materials and installation.</p>
-            <Link href="/contact" className="forma-faq-contact forma-primary-cta">
-              Contact Us <ArrowRight size={18} aria-hidden />
-            </Link>
-          </div>
-          <Accordion items={data?.faqs?.length ? data.faqs : homeContent.faqs} />
-        </div>
-      </section>
+      <SiteFaq items={data?.faqs} />
     </>
   );
 }

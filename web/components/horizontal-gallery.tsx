@@ -30,7 +30,7 @@ export function HorizontalGallery({
   const items = Children.toArray(children);
   const slideWidths = {
     rooms: "basis-[76%] sm:basis-1/2 lg:basis-1/3",
-    promos: "basis-full sm:basis-[55%] lg:basis-[40.4%]",
+    promos: "basis-[88%] sm:basis-[55%] lg:basis-1/3",
     reels: "basis-[74%] sm:basis-[42%] lg:basis-[22.36%]",
   };
   const width = layout
@@ -53,7 +53,8 @@ export function HorizontalGallery({
         ? "-ml-3 lg:-ml-5"
         : "-ml-3 md:-ml-4";
   const region = useRef<HTMLDivElement>(null);
-  useCarouselAutoplay(region, !!api, () => {
+  const arrowVisibility = mobilePeek || layout === "reels" ? "hidden md:grid" : "grid";
+  useCarouselAutoplay(region, !!api && layout !== "reels", () => {
     if (!api || api.scrollSnapList().length < 2) return;
     if (api.canScrollNext()) api.scrollNext();
     else api.scrollTo(0, true);
@@ -106,14 +107,14 @@ export function HorizontalGallery({
                 : api?.scrollTo(state.count - 1, true)
             }
             aria-label={`Previous ${label}`}
-            className={`absolute left-2 size-10 -translate-y-1/2 place-items-center rounded-full border border-black/15 bg-white shadow-sm disabled:hidden ${mobilePeek ? "hidden md:grid" : "grid"} ${layout === "rooms" ? "top-[43%]" : "top-1/2"}`}
+            className={`absolute left-2 size-10 -translate-y-1/2 place-items-center rounded-full border border-black/15 bg-white shadow-sm disabled:hidden ${arrowVisibility} ${layout === "rooms" ? "top-[43%]" : "top-1/2"}`}
           >
             <ArrowLeft size={17} aria-hidden />
           </button>
           {Array.from({ length: state.count }, (_, index) => (
             <button
               key={index}
-              className={`grid size-8 place-items-center ${layout ? "lg:hidden" : ""}`}
+              className={`gallery-pagination grid size-8 place-items-center ${layout ? "lg:hidden" : ""}`}
               aria-label={`Show ${label} position ${index + 1}`}
               aria-current={state.index === index}
               onClick={() => api?.scrollTo(index)}
@@ -129,7 +130,7 @@ export function HorizontalGallery({
               api?.canScrollNext() ? api.scrollNext() : api?.scrollTo(0, true)
             }
             aria-label={`Next ${label}`}
-            className={`absolute right-2 size-10 -translate-y-1/2 place-items-center rounded-full border border-black/15 bg-white shadow-sm disabled:hidden ${mobilePeek ? "hidden md:grid" : "grid"} ${layout === "rooms" ? "top-[43%]" : "top-1/2"}`}
+            className={`absolute right-2 size-10 -translate-y-1/2 place-items-center rounded-full border border-black/15 bg-white shadow-sm disabled:hidden ${arrowVisibility} ${layout === "rooms" ? "top-[43%]" : "top-1/2"}`}
           >
             <ArrowRight size={17} aria-hidden />
           </button>
