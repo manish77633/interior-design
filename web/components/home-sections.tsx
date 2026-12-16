@@ -170,7 +170,7 @@ function Story({
 }
 
 export function HomeSections({ data }: { data?: HomepageData }) {
-  const projects = data?.projects ?? initialProjects;
+  const projects = data?.projects?.length ? data.projects : initialProjects;
   const featured = projects.filter((project) => project.featured);
   const banners = data?.banners ?? [];
   const validOffers = banners.filter(
