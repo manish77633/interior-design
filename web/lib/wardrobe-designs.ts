@@ -1,3 +1,4 @@
+import { productRenderGallery } from "./product-render-gallery";
 import type { CatalogProject } from "./api";
 
 const concepts = [
@@ -76,19 +77,13 @@ const concepts = [
 export const wardrobeDesigns: CatalogProject[] = concepts.map(
   (concept, index) => {
     const base = `/designs/wardrobes/wardrobe-${index + 1}`;
-    const [image, ...gallery] = concept.views.map((alt, frame) => ({
-      src: `${base}-${frame + 1}.webp`,
-      alt,
-    }));
-
     return {
       slug: concept.slug,
       name: concept.name,
       description: concept.description,
       categorySlug: "wardrobes",
       sample: true,
-      image,
-      gallery,
+      ...productRenderGallery(base, concept.name),
       video: `${base}.mp4`,
       specifications: {
         "Shown finish": concept.finish,

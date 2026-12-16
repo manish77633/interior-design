@@ -30,7 +30,10 @@ export const photos = {
     "Modular olive and oak kitchen with a stone-look backsplash",
   ),
   wardrobe: image("wardrobe", "Oak-grain sliding wardrobe with open shelving"),
-  study: image("study-table", "Fitted oak study desk with drawers and wall shelves"),
+  study: image(
+    "study-table",
+    "Fitted oak study desk with drawers and wall shelves",
+  ),
   bed: image("bed", "Platform storage bed and an oak-grain headboard"),
   table: image(
     "furniture",
@@ -43,18 +46,10 @@ export const photos = {
   visit: image("site-visit", "Residential exterior design concept at dusk"),
 };
 
-export const tvUnitPhotos = [
-  image(
-    "tv-unit-1",
-    "Curved stone-look TV panel with illuminated display shelves",
-  ),
-  image("tv-unit-2", "Marble-look TV wall framed by dark fluted panels"),
-  image(
-    "tv-unit-3",
-    "Backlit beige TV panel with oak slats and a floating console",
-  ),
-  image("tv-unit-4", "White fluted TV wall with sconces and floating drawers"),
-];
+const tvUnitCover: InteriorImage = {
+  src: "/designs/tv-units/media-wall-8-front.webp",
+  alt: "Illustrative front view of a pale marble-look TV wall and charcoal console",
+};
 
 export const homepageWallPanel = image(
   "wall-panel-3",
@@ -65,38 +60,58 @@ export const additionalWallPanelDesigns: Project[] = [
   {
     slug: "oak-panel-with-linear-lighting",
     name: "Oak panel with linear lighting",
-    description: "Warm oak fluting with staggered vertical lights for a living-room feature wall.",
+    description:
+      "Warm oak fluting with staggered vertical lights for a living-room feature wall.",
     image: homepageWallPanel,
   },
   {
     slug: "wave-cut-fluted-wall",
     name: "Wave-cut fluted wall",
-    description: "Wood-look wall fluting meets a sweeping curved edge behind a dining nook.",
-    image: image("wall-panel-1", "Wave-shaped edge above woodgrain fluting and dining tables"),
+    description:
+      "Wood-look wall fluting meets a sweeping curved edge behind a dining nook.",
+    image: image(
+      "wall-panel-1",
+      "Wave-shaped edge above woodgrain fluting and dining tables",
+    ),
   },
   {
     slug: "backlit-fluted-arches",
     name: "Backlit fluted arches",
-    description: "Oak-look fluted arches with warm edge lighting behind booth seating.",
-    image: image("wall-panel-2", "Three backlit woodgrain arches behind booth seating"),
+    description:
+      "Oak-look fluted arches with warm edge lighting behind booth seating.",
+    image: image(
+      "wall-panel-2",
+      "Three backlit woodgrain arches behind booth seating",
+    ),
   },
   {
     slug: "ivory-fluting-with-linear-lights",
     name: "Ivory fluting with linear lights",
     description: "Pale fluting and vertical light strips behind a white sofa.",
-    image: image("wall-panel-4", "Vertical lights in light fluting behind a white sofa"),
+    image: image(
+      "wall-panel-4",
+      "Vertical lights in light fluting behind a white sofa",
+    ),
   },
   {
     slug: "backlit-marble-look-inlay",
     name: "Backlit marble-look inlay",
-    description: "A central marble-look panel with matching side inlays and soft backlighting.",
-    image: image("wall-panel-5", "Grey fluting with three illuminated marble-look inlays"),
+    description:
+      "A central marble-look panel with matching side inlays and soft backlighting.",
+    image: image(
+      "wall-panel-5",
+      "Grey fluting with three illuminated marble-look inlays",
+    ),
   },
   {
     slug: "stone-look-panel-with-grey-fluting",
     name: "Stone-look panel with grey fluting",
-    description: "A full-height grey stone-look inlay framed by dark fluted panels.",
-    image: image("wall-panel-6", "Grey stone-look wall inset framed by vertical dark fluting"),
+    description:
+      "A full-height grey stone-look inlay framed by dark fluted panels.",
+    image: image(
+      "wall-panel-6",
+      "Grey stone-look wall inset framed by vertical dark fluting",
+    ),
   },
 ].map((project) => ({ ...project, categorySlug: "wall-panels", sample: true }));
 
@@ -107,7 +122,7 @@ const categoryImages = [
   photos.kitchen,
   photos.bed,
   photos.table,
-  tvUnitPhotos[0],
+  tvUnitCover,
   photos.study,
   photos.living,
   photos.kitchen,
@@ -125,48 +140,19 @@ const projectNames = [
   "Matte kitchen storage",
 ];
 
-export const initialProjects: Project[] = content.navigation.services.map(
-  (service, index) => ({
+export const initialProjects: Project[] = content.navigation.services
+  .map((service, index) => ({
     slug: projectNames[index].toLowerCase().replaceAll(" ", "-"),
     name: projectNames[index],
     description: service.description,
     categorySlug: service.id,
     image: categoryImages[index],
-    ...(service.id === "tv-units" && { gallery: tvUnitPhotos.slice(1) }),
     sample: true,
     featured: index < 6,
-  }),
-);
-
-export const additionalTvUnitDesigns: Project[] = [
-  {
-    slug: "marble-look-tv-wall",
-    name: "Marble-look TV wall",
-    description:
-      "A backlit marble-look panel framed by dark fluting and a floating console.",
-    categorySlug: "tv-units",
-    image: tvUnitPhotos[1],
-    sample: true,
-  },
-  {
-    slug: "oak-slat-floating-tv-unit",
-    name: "Oak slat floating TV unit",
-    description:
-      "Oak-look slats frame a softly lit beige TV panel and floating drawers.",
-    categorySlug: "tv-units",
-    image: tvUnitPhotos[2],
-    sample: true,
-  },
-  {
-    slug: "white-fluted-tv-unit",
-    name: "White fluted TV unit",
-    description:
-      "A white fluted media wall with matching floating storage and paired sconces.",
-    categorySlug: "tv-units",
-    image: tvUnitPhotos[3],
-    sample: true,
-  },
-];
+  }))
+  .filter(
+    (project) => !["tv-units", "cabinets"].includes(project.categorySlug),
+  );
 
 export const homeContent = {
   heroes: [
@@ -212,7 +198,7 @@ export const homeContent = {
     { name: "Kitchen", image: photos.kitchen, category: "modular-kitchens" },
     { name: "Dressing Area", image: photos.wardrobe, category: "wardrobes" },
     { name: "Ceiling & Lighting", image: photos.ceiling, category: "ceilings" },
-    { name: "TV Unit", image: tvUnitPhotos[0], category: "tv-units" },
+    { name: "TV Unit", image: tvUnitCover, category: "tv-units" },
     { name: "Feature Wall", image: homepageWallPanel, category: "wall-panels" },
   ],
   promotions: [

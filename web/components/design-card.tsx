@@ -16,9 +16,21 @@ export function DesignCardImage({
   return (
     <>
       <div className="portfolio-card-backdrop" aria-hidden>
-        <Image src={image.src} alt="" fill sizes={sizes} unoptimized={unoptimized} />
+        <Image
+          src={image.src}
+          alt=""
+          fill
+          sizes={sizes}
+          unoptimized={unoptimized}
+        />
       </div>
-      <Image src={image.src} alt={image.alt} fill sizes={sizes} unoptimized={unoptimized} />
+      <Image
+        src={image.src}
+        alt={image.alt}
+        fill
+        sizes={sizes}
+        unoptimized={unoptimized}
+      />
     </>
   );
 }
@@ -35,18 +47,28 @@ export function DesignCard({
   list?: boolean;
 }) {
   const href = `/design/${project.slug}`;
-  const categoryName = category ?? content.navigation.services.find(
-    ({ id }) => id === project.categorySlug,
-  )?.name ?? project.categorySlug;
+  const categoryName =
+    category ??
+    content.navigation.services.find(({ id }) => id === project.categorySlug)
+      ?.name ??
+    project.categorySlug;
   const finish = list && project.specifications?.["Shown finish"];
 
   return (
-    <article className="portfolio-card" data-flip-id={project.slug} data-list={list}>
-      <div className="portfolio-card-surface">
+    <article
+      className="portfolio-card"
+      data-flip-id={project.slug}
+      data-list={list}
+    >
+      <Link
+        href={href}
+        className="portfolio-card-surface"
+        aria-label={project.name}
+      >
         {media ?? (
-          <Link href={href} className="portfolio-card-media" tabIndex={-1}>
+          <div className="portfolio-card-media">
             <DesignCardImage image={project.image} />
-          </Link>
+          </div>
         )}
         <div className="portfolio-card-copy">
           <p className="portfolio-eyebrow">
@@ -54,26 +76,24 @@ export function DesignCard({
             {project.sample && " · Concept"}
           </p>
           <h3 className="font-heading font-semibold">
-            <Link href={href} className="block truncate" title={project.name}>
+            <span className="block truncate" title={project.name}>
               {project.name}
-            </Link>
+            </span>
           </h3>
           <p className="portfolio-card-description">{project.description}</p>
           {finish && <p>Finish shown: {finish}</p>}
           {!media && project.startingPrice != null && (
             <p className="font-bold">
-              Starting ₹{new Intl.NumberFormat("en-IN").format(project.startingPrice)} / sq ft
+              Starting ₹
+              {new Intl.NumberFormat("en-IN").format(project.startingPrice)} /
+              sq ft
             </p>
           )}
-          <Link
-            className="portfolio-detail-link"
-            href={href}
-            aria-label={`View design: ${project.name}`}
-          >
-            <ArrowRight size={19} aria-hidden />
-          </Link>
+          <span className="portfolio-detail-link" aria-hidden="true">
+            <ArrowRight size={19} />
+          </span>
         </div>
-      </div>
+      </Link>
     </article>
   );
 }

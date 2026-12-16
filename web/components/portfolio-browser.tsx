@@ -10,8 +10,6 @@ import {
   House,
   Layers3,
   List,
-  Pause,
-  Play,
   Ruler,
   Search,
   SlidersHorizontal,
@@ -34,9 +32,17 @@ import type { CatalogProject } from "@/lib/api";
 import { DesignCard, DesignCardImage } from "./design-card";
 
 const facets = [
-  { name: "Style", all: "All styles", match: /style|design type|ceiling layout/i },
+  {
+    name: "Style",
+    all: "All styles",
+    match: /style|design type|ceiling layout/i,
+  },
   { name: "Finish", all: "All finishes", match: /finish|colour|texture/i },
-  { name: "Configuration", all: "All configurations", match: /storage|configuration|door type|layout/i },
+  {
+    name: "Configuration",
+    all: "All configurations",
+    match: /storage|configuration|door type|layout/i,
+  },
 ];
 
 function ProjectPreview({
@@ -105,24 +111,6 @@ function ProjectPreview({
           aria-label={`${project.name} preview`}
           onError={() => stop(project.slug)}
         />
-      )}
-      {project.video && (
-        <button
-          type="button"
-          className="portfolio-preview"
-          aria-label={`${playing ? "Stop" : "Play"} ${project.name} preview`}
-          onClick={() => {
-            window.clearTimeout(timer.current);
-            if (playing) stop(project.slug);
-            else activate(project.slug);
-          }}
-        >
-          {playing ? (
-            <Pause size={19} aria-hidden />
-          ) : (
-            <Play size={19} aria-hidden />
-          )}
-        </button>
       )}
     </div>
   );
@@ -220,7 +208,10 @@ export function PortfolioBrowser({
   }, []);
 
   function capture() {
-    if (!grid.current || matchMedia("(max-width: 639px), (prefers-reduced-motion: reduce)").matches)
+    if (
+      !grid.current ||
+      matchMedia("(max-width: 639px), (prefers-reduced-motion: reduce)").matches
+    )
       return;
     animation.current?.progress(1);
     flipState.current = Flip.getState(
@@ -269,7 +260,11 @@ export function PortfolioBrowser({
         >
           <ArrowLeft size={18} aria-hidden />
         </button>
-        <div ref={rail} className="portfolio-category-rail" data-lenis-prevent-horizontal>
+        <div
+          ref={rail}
+          className="portfolio-category-rail"
+          data-lenis-prevent-horizontal
+        >
           {categoryItems.map(({ slug, name, photo }) => (
             <Link
               key={slug}
@@ -344,7 +339,11 @@ export function PortfolioBrowser({
             </button>
           )}
           {!!filterOptions.length && (
-            <div id={filterPanelId} className="portfolio-filters" data-open={filtersOpen}>
+            <div
+              id={filterPanelId}
+              className="portfolio-filters"
+              data-open={filtersOpen}
+            >
               {filterOptions.map(({ name, all, options }) => {
                 const selected = selection[name] ?? "";
                 const expanded = openFacet === name;
@@ -355,7 +354,9 @@ export function PortfolioBrowser({
                     className="portfolio-facet"
                     onBlur={(event) => {
                       if (!event.currentTarget.contains(event.relatedTarget)) {
-                        setOpenFacet((current) => current === name ? null : current);
+                        setOpenFacet((current) =>
+                          current === name ? null : current,
+                        );
                       }
                     }}
                     onKeyDown={(event) => {
@@ -377,20 +378,31 @@ export function PortfolioBrowser({
                       <span>{selected || all}</span>
                       <ChevronDown size={16} aria-hidden />
                     </button>
-                    <div id={optionsId} className="portfolio-facet-options" role="group" aria-label={`${name} options`} hidden={!expanded}>
+                    <div
+                      id={optionsId}
+                      className="portfolio-facet-options"
+                      role="group"
+                      aria-label={`${name} options`}
+                      hidden={!expanded}
+                    >
                       {["", ...options].map((value) => (
                         <button
                           key={value}
                           type="button"
                           aria-pressed={selected === value}
                           onClick={(event) => {
-                            event.currentTarget.closest(".portfolio-facet")?.querySelector("button")?.focus();
+                            event.currentTarget
+                              .closest(".portfolio-facet")
+                              ?.querySelector("button")
+                              ?.focus();
                             setOpenFacet(null);
                             if (selected !== value) filter(name, value);
                           }}
                         >
                           <span>{value || all}</span>
-                          {selected === value && <Check size={16} aria-hidden />}
+                          {selected === value && (
+                            <Check size={16} aria-hidden />
+                          )}
                         </button>
                       ))}
                     </div>
@@ -469,7 +481,10 @@ export function PortfolioBrowser({
             <DesignCard
               key={project.slug}
               project={project}
-              category={categories.find(({ slug }) => slug === project.categorySlug)?.name}
+              category={
+                categories.find(({ slug }) => slug === project.categorySlug)
+                  ?.name
+              }
               list={view === "list"}
               media={
                 <ProjectPreview

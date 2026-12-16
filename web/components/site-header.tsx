@@ -15,6 +15,10 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { content } from "@/lib/content";
 import { homeContent, photos } from "@/lib/home-content";
 
+function serviceHref(id: string) {
+  return id === "wall-panels" ? "/designs?category=wall-panels" : `/services#${id}`;
+}
+
 const { brand, navigation } = content;
 type Service = { id: string; name: string; description: string };
 
@@ -81,7 +85,7 @@ function Search({
             results.map(({ id, name }) => (
               <Link
                 key={id}
-                href={`/services#${id}`}
+                href={serviceHref(id)}
                 onClick={onSelect}
                 className="forma-resource"
               >
@@ -467,7 +471,7 @@ export function SiteHeader({
               .map((service) => (
                 <Link
                   key={service.id}
-                  href={`/services#${service.id}`}
+                  href={serviceHref(service.id)}
                   onClick={() => setPanel(null)}
                   onPointerEnter={() => setPreviewId(service.id)}
                   onFocus={() => setPreviewId(service.id)}
@@ -499,7 +503,7 @@ export function SiteHeader({
           <Link
             href={
               previewService
-                ? `/services#${previewService.id}`
+                ? serviceHref(previewService.id)
                 : "/services"
             }
             onClick={() => setPanel(null)}
@@ -584,7 +588,7 @@ export function SiteHeader({
                 {services.map(({ id, name }) => (
                   <li key={id}>
                     <Link
-                      href={`/services#${id}`}
+                      href={serviceHref(id)}
                       onClick={closeDrawer}
                     >
                       {name}

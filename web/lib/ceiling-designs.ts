@@ -1,3 +1,4 @@
+import { productRenderGallery } from "./product-render-gallery";
 import type { CatalogProject } from "./api";
 
 const ceilingConcepts = [
@@ -86,20 +87,14 @@ const ceilingConcepts = [
 export const ceilingDesigns: CatalogProject[] = ceilingConcepts.map(
   (concept, index) => {
     const asset = `/designs/ceilings/ceiling-${index + 1}`;
-    const [image, ...gallery] = concept.views.map((alt, frame) => ({
-      src: `${asset}-${frame + 1}.webp`,
-      alt,
-    }));
-
     return {
       slug: concept.slug,
       name: concept.name,
       description: concept.description,
       categorySlug: "ceilings",
       sample: true,
-      image,
-      gallery,
-      ...(gallery.length > 0 && { video: `${asset}.mp4` }),
+      ...productRenderGallery(asset, concept.name),
+      ...(concept.views.length > 1 && { video: `${asset}.mp4` }),
       specifications: {
         "Ceiling layout": concept.layout,
         Lighting: concept.lighting,

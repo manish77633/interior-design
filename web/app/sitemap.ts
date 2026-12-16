@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getApi, type CatalogResponse } from "@/lib/api";
+import { retiredTvUnitSlugs, tvUnitDesigns } from "@/lib/tv-unit-designs";
 import { getCategories } from "@/lib/catalog";
 import { siteIndexable, siteUrl } from "@/lib/seo";
 
@@ -32,7 +33,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     );
     for (const source of [first, ...rest])
       for (const project of source?.items ?? [])
-        list.push(`/design/${project.slug}`);
+        if (!retiredTvUnitSlugs.has(project.slug))
+          list.push(`/design/${project.slug}`);
   }
-  return list.map((path) => ({ url: new URL(path, url).href }));
+  for (const { slug } of tvUnitDesigns) list.push(`/design/${slug}`);
+  return [...new Set(list)].map((path) => ({ url: new URL(path, url).href }));
 }

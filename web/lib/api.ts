@@ -1,5 +1,6 @@
 import type { HomepageData } from "@/components/home-sections";
-import { photos, tvUnitPhotos, type Project } from "./home-content";
+import type { Project } from "./home-content";
+import { retiredTvUnitSlugs } from "./tv-unit-designs";
 
 export type CatalogProject = Project & {
   specifications?: Record<string, string> | null;
@@ -51,19 +52,6 @@ export async function apiResponse(path: string) {
 }
 
 export function normalizeProject<T extends Project>(project: T): T {
-  // Supply photos for the existing seeded concept while keeping edited catalog media.
-  const useTvUnitPhotos =
-    project.sample &&
-    project.slug === "fluted-media-wall" &&
-    !project.gallery?.length &&
-    [photos.living.src, tvUnitPhotos[0].src].includes(project.image.src);
-  if (useTvUnitPhotos) {
-    return {
-      ...project,
-      image: tvUnitPhotos[0],
-      gallery: tvUnitPhotos.slice(1),
-    };
-  }
   return {
     ...project,
     image: { ...project.image, src: mediaUrl(project.image.src) },
@@ -90,7 +78,14 @@ export async function getHome() {
       ...category,
       imageUrl: category.imageUrl ? mediaUrl(category.imageUrl) : null,
     })),
-    projects: data.projects?.map(normalizeProject),
+    projects: data.projects
+      ?.filter(
+        ({ slug, categorySlug, video, image }) =>
+          !retiredTvUnitSlugs.has(slug) &&
+          slug !== "matte-kitchen-storage" &&
+          (categorySlug !== "cabinets" || Boolean(video && image.src)),
+      )
+      .map(normalizeProject),
     comparisons: data.comparisons?.map((pair) => ({
       ...pair,
       beforeUrl: mediaUrl(pair.beforeUrl),

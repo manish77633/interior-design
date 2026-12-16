@@ -40,6 +40,11 @@ export default async function ServicesPage() {
             <div className="flex flex-1 flex-col p-4">
               <h2 className="font-heading text-xl font-semibold">{name}</h2>
               <p className="mt-1 flex-1 text-sm text-muted">{description}</p>
+              {slug === "wall-panels" && (
+                <Link href="/designs?category=wall-panels" className="mt-2 inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-action">
+                  Browse Wall Panels <ArrowRight size={16} aria-hidden />
+                </Link>
+              )}
               <Link
                 href={`/quote?category=${encodeURIComponent(slug)}`}
                 aria-label={`Request a quote for ${name}`}
