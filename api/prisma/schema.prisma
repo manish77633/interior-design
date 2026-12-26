@@ -36,6 +36,7 @@ model Project {
   images        ProjectImage[]
   coverUrl      String         @db.VarChar(2048)
   coverAlt      String
+  videoUrl      String?        @db.VarChar(2048)
   specifications Json?
   startingPrice Int?
   featured      Boolean        @default(false)

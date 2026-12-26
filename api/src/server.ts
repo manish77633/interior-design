@@ -9,7 +9,7 @@ import { config } from "./config.js";
 import { db } from "./db.js";
 import { publicRouter } from "./public.js";
 import { adminRouter } from "./admin.js";
-import { InvalidImage, publicUploads } from "./uploads.js";
+import { InvalidImage, InvalidVideo, publicUploads } from "./uploads.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -48,7 +48,11 @@ const handleError: ErrorRequestHandler = (error, _req, res, next) => {
         error: `${issue.path.join(".") || "Request"}: ${issue.message}`,
       });
   }
-  if (error instanceof InvalidImage || error instanceof multer.MulterError)
+  if (
+    error instanceof InvalidImage ||
+    error instanceof InvalidVideo ||
+    error instanceof multer.MulterError
+  )
     return res.status(400).json({ error: error.message });
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === "P2025")

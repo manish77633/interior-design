@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { mediaUrl } from "@/lib/api";
 import Image from "next/image";
 import { getCategories, getPortfolioProjects } from "@/lib/catalog";
@@ -11,6 +12,8 @@ export async function PortfolioPage({
   route: "/work" | "/designs";
   params: { category?: string | string[]; q?: string | string[] };
 }) {
+  if (params.category === "coffee-tables") redirect(route);
+
   const [categories, allProjects] = await Promise.all([
     getCategories(),
     getPortfolioProjects(

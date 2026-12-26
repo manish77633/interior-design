@@ -33,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     );
     for (const source of [first, ...rest])
       for (const project of source?.items ?? [])
-        if (!retiredTvUnitSlugs.has(project.slug))
+        if (project.categorySlug !== "coffee-tables" && !retiredTvUnitSlugs.has(project.slug))
           list.push(`/design/${project.slug}`);
   }
   for (const { slug } of tvUnitDesigns) list.push(`/design/${slug}`);

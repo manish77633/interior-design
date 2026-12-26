@@ -2,6 +2,7 @@
 
 import {
   ArrowRight,
+  ArrowUp,
   ChevronDown,
   Menu,
   MessageCircle,
@@ -155,6 +156,44 @@ export function WhatsAppLink({
         {navigation.whatsapp}
       </span>
     </Link>
+  );
+}
+
+export function BackToTopButton() {
+  const pathname = usePathname();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const update = () => {
+      const hero =
+        pathname === "/" ? document.querySelector(".video-hero") : null;
+      if (hero) {
+        setVisible(hero.getBoundingClientRect().bottom < 96);
+      } else {
+        setVisible(true);
+      }
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [pathname]);
+
+  if (!visible) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      aria-label="Back to top"
+      title="Back to top"
+      className="fixed bottom-20 right-3 z-30 grid size-12 place-items-center rounded-full bg-navy text-white shadow-lg transition-colors hover:bg-accent md:bottom-24 md:right-6 md:size-14"
+    >
+      <ArrowUp size={22} aria-hidden />
+    </button>
   );
 }
 
@@ -317,7 +356,19 @@ export function SiteHeader({
       </a>
       <div className="forma-nav-row">
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-          <Link href="/" className="forma-brand" onClick={() => setPanel(null)}>
+          <Link
+            href="/#hero"
+            className="forma-brand"
+            onClick={(event) => {
+              setPanel(null);
+              if (pathname === "/") {
+                event.preventDefault();
+                document
+                  .getElementById("hero")
+                  ?.scrollIntoView({ behavior: "smooth" });
+              }
+            }}
+          >
             <span className="block whitespace-nowrap text-lg font-extrabold leading-none tracking-tight sm:text-2xl xl:text-[30px]">
               Forma <span className="forma-nav-accent">PVC</span>
             </span>
@@ -541,8 +592,16 @@ export function SiteHeader({
         <div className="forma-mobile-shell">
           <div className="forma-mobile-top">
             <Link
-              href="/"
-              onClick={closeDrawer}
+              href="/#hero"
+              onClick={(event) => {
+                closeDrawer();
+                if (pathname === "/") {
+                  event.preventDefault();
+                  document
+                    .getElementById("hero")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                }
+              }}
               aria-label={`${brand} home`}
               className="forma-mobile-brand"
             >

@@ -34,6 +34,7 @@ function mapProject(project: IncludedProject) {
       src: imageUrl,
       alt,
     })),
+    video: project.videoUrl ?? undefined,
     specifications: project.specifications,
     startingPrice: project.startingPrice,
     featured: project.featured,

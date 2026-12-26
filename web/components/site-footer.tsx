@@ -76,7 +76,7 @@ export function SiteFooter({ whatsappUrl }: { whatsappUrl: string | null }) {
         <div className="site-container forma-footer-inner">
           <div className="forma-footer-intro">
             <Link
-              href="/"
+              href="/#hero"
               className="forma-footer-mark"
               aria-label={`${content.brand} home`}
             >

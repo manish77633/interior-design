@@ -15,7 +15,7 @@ export function SmoothScroll() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.config({ ignoreMobileResize: true });
-    if (pathname === "/contact") return;
+    if (pathname === "/contact" || pathname.startsWith("/admin")) return;
 
     const media = gsap.matchMedia();
     media.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {

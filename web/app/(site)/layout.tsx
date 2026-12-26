@@ -1,4 +1,4 @@
-import { SiteHeader, WhatsAppLink } from "@/components/site-header";
+import { BackToTopButton, SiteHeader, WhatsAppLink } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { getWhatsAppUrl } from "@/lib/contact";
 import { getCategories } from "@/lib/catalog";
@@ -19,6 +19,7 @@ export default async function SiteLayout({
         {children}
       </main>
       <SiteFooter whatsappUrl={whatsappUrl} />
+      <BackToTopButton />
       <WhatsAppLink href={whatsappUrl} floating />
     </>
   );

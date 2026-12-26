@@ -25,7 +25,6 @@ export const content = {
       { id: "dining-tables", name: "Dining Tables", description: "Dining furniture sized for your room and seating needs." },
       { id: "tv-units", name: "TV Units", description: "Media panels and storage planned around your screen and wiring." },
       { id: "study-tables", name: "Study Tables", description: "Desks and storage tailored to your work or study area." },
-      { id: "coffee-tables", name: "Coffee Tables", description: "Occasional tables sized for your seating arrangement." },
       { id: "cabinets", name: "Cabinets", description: "Custom storage for living, dining and utility spaces." },
     ],
   },

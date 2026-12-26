@@ -64,6 +64,7 @@ export function normalizeProject<T extends Project>(project: T): T {
       ...image,
       src: mediaUrl(image.src),
     })),
+    video: project.video ? mediaUrl(project.video) : undefined,
   };
 }
 
@@ -79,13 +80,14 @@ export async function getHome() {
     : undefined;
   return {
     ...data,
-    categories: data.categories?.map((category) => ({
+    categories: data.categories?.filter(({ slug }) => slug !== "coffee-tables").map((category) => ({
       ...category,
       imageUrl: category.imageUrl ? mediaUrl(category.imageUrl) : null,
     })),
     projects: data.projects
       ?.filter(
         ({ slug, categorySlug, video, image }) =>
+          categorySlug !== "coffee-tables" &&
           !retiredTvUnitSlugs.has(slug) &&
           slug !== "matte-kitchen-storage" &&
           (categorySlug !== "cabinets" || Boolean(video && image.src)),

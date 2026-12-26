@@ -46,6 +46,7 @@ export const projectSchema = z.object({
   categoryId: id,
   coverUrl: url,
   coverAlt: name,
+  videoUrl: url.nullable().optional().default(null),
   specifications: z.record(z.string().max(80), z.string().max(300)).optional(),
   startingPrice: z
     .number()

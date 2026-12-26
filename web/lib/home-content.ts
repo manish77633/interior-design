@@ -124,7 +124,6 @@ const categoryImages = [
   photos.table,
   tvUnitCover,
   photos.study,
-  photos.living,
   photos.kitchen,
 ];
 const projectNames = [
@@ -136,7 +135,6 @@ const projectNames = [
   "Oval dining table",
   "Fluted media wall",
   "Fitted study space",
-  "Living room table",
   "Matte kitchen storage",
 ];
 

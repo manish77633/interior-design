@@ -25,15 +25,14 @@ export function HeroMedia() {
 
   useEffect(() => {
     if (!loaded) return;
-    const allowMotion = matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
+    const allowMotion = matchMedia("(prefers-reduced-motion: no-preference)");
     const connection = (navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string };
+      connection?: { saveData?: boolean };
     }).connection;
     let timer: number | undefined;
     function schedule() {
       window.clearTimeout(timer);
-      const slowConnection = connection?.effectiveType?.endsWith("2g") || connection?.effectiveType === "3g";
-      if (!allowMotion.matches || connection?.saveData || slowConnection) {
+      if (!allowMotion.matches || connection?.saveData) {
         setShowVideo(false);
         setPlaying(false);
         return;

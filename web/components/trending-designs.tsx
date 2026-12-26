@@ -25,7 +25,7 @@ export function TrendingDesigns({ projects }: { projects: Project[] }) {
     ? projects
     : projects.filter((project) =>
         filter === "tables"
-          ? ["dining-tables", "coffee-tables", "study-tables"].includes(
+          ? ["dining-tables", "study-tables"].includes(
               project.categorySlug,
             )
           : project.categorySlug === filter,

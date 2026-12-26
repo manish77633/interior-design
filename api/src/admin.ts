@@ -24,9 +24,12 @@ import {
 import {
   privateUploads,
   publicUploads,
+  removePrivateImages,
   saveImage,
+  saveVideo,
   upload,
   uploadName,
+  videoUpload,
 } from "./uploads.js";
 
 export const adminRouter = Router();
@@ -88,19 +91,34 @@ function register<T>(path: string, schema: z.ZodType<T>, ops: Operations<T>) {
 }
 
 register("categories", categorySchema, {
-  list: async () => db.category.findMany({ orderBy: { sortOrder: "asc" } }),
+  list: async () =>
+    db.category.findMany({
+      include: { _count: { select: { projects: true } } },
+      orderBy: { sortOrder: "asc" },
+    }),
   create: async (data) => db.category.create({ data }),
   update: async (id, data) => db.category.update({ where: { id }, data }),
   remove: async (id) => db.category.delete({ where: { id } }),
 });
 register("projects", projectSchema, {
-  list: async () => db.project.findMany({ orderBy: { createdAt: "desc" } }),
+  list: async () =>
+    db.project.findMany({
+      include: {
+        category: { select: { id: true, name: true, slug: true } },
+        images: { orderBy: { sortOrder: "asc" } },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
   create: async (data) => db.project.create({ data }),
   update: async (id, data) => db.project.update({ where: { id }, data }),
   remove: async (id) => db.project.delete({ where: { id } }),
 });
 register("project-images", projectImageSchema, {
-  list: async () => db.projectImage.findMany({ orderBy: { sortOrder: "asc" } }),
+  list: async () =>
+    db.projectImage.findMany({
+      include: { project: { select: { id: true, name: true, slug: true } } },
+      orderBy: { sortOrder: "asc" },
+    }),
   create: async (data) => db.projectImage.create({ data }),
   update: async (id, data) => db.projectImage.update({ where: { id }, data }),
   remove: async (id) => db.projectImage.delete({ where: { id } }),
@@ -136,13 +154,84 @@ register("settings", settingSchema, {
   remove: async (id) => db.setting.delete({ where: { id } }),
 });
 adminRouter.get("/dashboard", async (_req, res) => {
-  const [designs, categories, newEnquiries, enquiries] = await Promise.all([
+  const [
+    designs,
+    publishedDesigns,
+    featuredDesigns,
+    categories,
+    publishedCategories,
+    newEnquiries,
+    contactedEnquiries,
+    quotedEnquiries,
+    closedEnquiries,
+    enquiries,
+    reviews,
+    publishedReviews,
+    comparisons,
+    publishedComparisons,
+    banners,
+    activeBanners,
+    faqs,
+    publishedFaqs,
+    projectImages,
+    recentEnquiries,
+    recentDesigns,
+  ] = await Promise.all([
     db.project.count(),
+    db.project.count({ where: { published: true } }),
+    db.project.count({ where: { featured: true } }),
     db.category.count(),
+    db.category.count({ where: { published: true } }),
     db.enquiry.count({ where: { status: "NEW" } }),
+    db.enquiry.count({ where: { status: "CONTACTED" } }),
+    db.enquiry.count({ where: { status: "QUOTED" } }),
+    db.enquiry.count({ where: { status: "CLOSED" } }),
     db.enquiry.count(),
+    db.review.count(),
+    db.review.count({ where: { published: true, verified: true } }),
+    db.beforeAfter.count(),
+    db.beforeAfter.count({ where: { published: true, sameSiteVerified: true } }),
+    db.banner.count(),
+    db.banner.count({ where: { published: true } }),
+    db.faq.count(),
+    db.faq.count({ where: { published: true, verified: true } }),
+    db.projectImage.count(),
+    db.enquiry.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
+    db.project.findMany({
+      include: {
+        category: { select: { name: true, slug: true } },
+        _count: { select: { images: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 6,
+    }),
   ]);
-  res.json({ designs, categories, newEnquiries, enquiries });
+  res.json({
+    designs,
+    categories,
+    newEnquiries,
+    enquiries,
+    publishedDesigns,
+    featuredDesigns,
+    publishedCategories,
+    reviews,
+    publishedReviews,
+    comparisons,
+    publishedComparisons,
+    banners,
+    activeBanners,
+    faqs,
+    publishedFaqs,
+    projectImages,
+    enquiriesByStatus: {
+      NEW: newEnquiries,
+      CONTACTED: contactedEnquiries,
+      QUOTED: quotedEnquiries,
+      CLOSED: closedEnquiries,
+    },
+    recentEnquiries,
+    recentDesigns,
+  });
 });
 adminRouter.get("/enquiries", async (_req, res) => {
   res.json(
@@ -156,6 +245,16 @@ adminRouter.patch("/enquiries/:id", async (req, res) => {
       data: statusSchema.parse(req.body),
     }),
   );
+});
+adminRouter.delete("/enquiries/:id", async (req, res) => {
+  const existing = await db.enquiry.delete({ where: { id: req.params.id } });
+  if (Array.isArray(existing.photos)) {
+    const names = existing.photos.filter(
+      (item): item is string => typeof item === "string" && uploadName.test(item),
+    );
+    if (names.length) await removePrivateImages(names);
+  }
+  res.sendStatus(204);
 });
 adminRouter.get("/enquiries/:id/photos/:file", async (req, res) => {
   const { id, file } = req.params;
@@ -181,3 +280,13 @@ adminRouter.post("/upload", upload.single("file"), async (req, res) => {
   const file = await saveImage(req.file, publicUploads);
   res.status(201).json({ url: `/uploads/${file}` });
 });
+adminRouter.post(
+  "/upload-video",
+  videoUpload.single("file"),
+  async (req, res) => {
+    if (!req.file)
+      return res.status(400).json({ error: "Choose a video to upload." });
+    const file = await saveVideo(req.file, publicUploads);
+    res.status(201).json({ url: `/uploads/${file}` });
+  },
+);

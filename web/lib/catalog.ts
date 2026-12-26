@@ -44,6 +44,7 @@ const cabinetCollection = [
 
 function isVisibleProject(project: CatalogProject) {
   return (
+    project.categorySlug !== "coffee-tables" &&
     !retiredTvUnitSlugs.has(project.slug) &&
     project.slug !== "matte-kitchen-storage" &&
     (project.categorySlug !== "cabinets" ||
@@ -52,7 +53,9 @@ function isVisibleProject(project: CatalogProject) {
 }
 
 function getPublishedCategories() {
-  return getApi<CatalogCategory[]>("/categories");
+  return getApi<CatalogCategory[]>("/categories").then((categories) =>
+    categories?.filter(({ slug }) => slug !== "coffee-tables"),
+  );
 }
 
 export async function getCatalog(
@@ -143,8 +146,10 @@ export async function findProject(
       return extraDesign;
     return initialProjects.find((project) => project.slug === slug);
   }
-  if (response?.ok)
-    return normalizeProject((await response.json()) as CatalogProject);
+  if (response?.ok) {
+    const project = (await response.json()) as CatalogProject;
+    return project.categorySlug === "coffee-tables" ? undefined : normalizeProject(project);
+  }
   return (
     extraDesign ?? initialProjects.find((project) => project.slug === slug)
   );
